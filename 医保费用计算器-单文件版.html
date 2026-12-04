@@ -1,0 +1,6278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>心血管系统医疗费用计算器</title>
+  <meta name="description" content="根据医疗服务价格项目快速计算费用 · 1219执行版">
+  <style>
+:root {
+  --bg: #f3f6fb;
+  --panel: #ffffff;
+  --ink: #10243e;
+  --ink-2: #354862;
+  --muted: #7b899d;
+  --line: #e4eaf2;
+  --line-soft: #f0f4f9;
+  --primary: #1d4ed8;
+  --primary-dark: #163cac;
+  --primary-soft: #eaf1ff;
+  --teal: #0d9488;
+  --teal-soft: #ecfdf7;
+  --amber: #b45309;
+  --amber-soft: #fff7ed;
+  --red: #be123c;
+  --navy: #10243e;
+  --shadow-sm: 0 1px 2px rgba(16, 36, 62, .05), 0 4px 12px rgba(16, 36, 62, .04);
+  --shadow: 0 2px 6px rgba(16, 36, 62, .05), 0 16px 38px -18px rgba(16, 36, 62, .22);
+  --radius: 18px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  background:
+    radial-gradient(1100px 560px at 8% -12%, #e6efff 0%, rgba(230, 239, 255, 0) 62%),
+    radial-gradient(900px 520px at 96% 4%, #e5f7f4 0%, rgba(229, 247, 244, 0) 58%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg { width: 20px; height: 20px; flex-shrink: 0; }
+[hidden] { display: none !important; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  min-height: 78px;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 13px 32px;
+  background: rgba(255, 255, 255, .93);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+}
+.brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.brand-icon {
+  width: 46px; height: 46px; flex: 0 0 46px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #163cac, #0d9488);
+  color: #fff;
+  display: grid; place-items: center;
+  box-shadow: 0 8px 18px -8px rgba(29, 78, 216, .7);
+}
+.brand-icon svg { width: 27px; height: 27px; }
+.brand-copy { min-width: 0; }
+.brand-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 18px; font-weight: 750; letter-spacing: -.2px; white-space: nowrap; }
+.brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.version-pill {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .3px;
+  color: var(--teal); background: var(--teal-soft);
+  border: 1px solid #c7f0e5; border-radius: 999px; padding: 2px 9px;
+  white-space: nowrap;
+}
+.top-actions { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+
+.switch-wrap {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 12px 7px 13px;
+  border: 1px solid var(--line); border-radius: 11px; background: #fbfdff;
+  font-size: 13px; font-weight: 600; color: var(--ink-2);
+  cursor: pointer; user-select: none; transition: .18s;
+}
+.switch-wrap:hover { border-color: #c8d7ec; background: #f6f9ff; }
+.switch-wrap input { position: absolute; opacity: 0; pointer-events: none; }
+.switch { width: 38px; height: 22px; border-radius: 999px; background: #cbd5e1; position: relative; transition: .2s; }
+.switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.22);
+}
+.switch-wrap input:checked + .switch { background: var(--teal); }
+.switch-wrap input:checked + .switch::after { transform: translateX(16px); }
+.switch-wrap input:focus-visible + .switch { outline: 3px solid #99e6d8; outline-offset: 2px; }
+
+.btn {
+  border-radius: 10px; border: 1px solid var(--line); background: #fff;
+  padding: 8px 13px; font-size: 13px; font-weight: 650;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  transition: .16s ease; white-space: nowrap;
+}
+.btn svg { width: 16px; height: 16px; }
+.btn:hover { border-color: #c2d1e6; background: #f8faff; transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-ghost { background: transparent; color: var(--ink-2); }
+.btn-primary {
+  background: linear-gradient(135deg, #1d4ed8, #163cac); border-color: #1d4ed8; color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(29, 78, 216, .85);
+}
+.btn-primary:hover { background: linear-gradient(135deg, #2a5ce8, #1d4ed8); border-color: #1d4ed8; }
+.btn-secondary { background: #fff; color: var(--primary); border-color: #c7d8f8; }
+.btn-secondary:hover { background: var(--primary-soft); border-color: #a9c7fa; }
+.icon-btn {
+  border: 0; background: transparent; color: var(--muted);
+  font-size: 20px; line-height: 1; padding: 5px 8px; border-radius: 8px;
+}
+.icon-btn:hover { background: #eef2f8; color: var(--ink); }
+
+/* ---------- Mobile view bar ---------- */
+.mobile-viewbar { display: none; }
+.view-count {
+  display: inline-block; min-width: 19px; padding: 0 5px;
+  border-radius: 9px; background: #e2e8f0; color: var(--muted);
+  font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+}
+.view-tab.active .view-count { background: rgba(255,255,255,.24); color: #fff; }
+
+/* ---------- Layout ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(390px, 440px);
+  gap: 22px;
+  padding: 22px 32px 32px;
+  max-width: 1600px;
+  margin: 0 auto;
+  align-items: start;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 20px 22px 15px;
+}
+.panel-title { display: flex; flex-direction: column; gap: 2px; }
+.eyebrow {
+  font-size: 10.5px; font-weight: 750; letter-spacing: 1.1px;
+  color: var(--teal); text-transform: uppercase;
+}
+.panel-head h2 { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -.2px; }
+.count-pill {
+  font-size: 11.5px; font-weight: 650; color: var(--ink-2);
+  background: #f1f5fb; border: 1px solid #e6edf7;
+  border-radius: 999px; padding: 5px 11px; white-space: nowrap;
+}
+.count-pill.accent { color: var(--primary); background: var(--primary-soft); border-color: #d5e4ff; }
+
+/* ---------- Search & filters ---------- */
+.search-box {
+  margin: 0 22px 14px;
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid #dbe3ef; border-radius: 12px;
+  padding: 0 13px; background: #fafcff;
+  transition: .18s;
+}
+.search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); background: #fff; }
+.search-box svg { color: var(--muted); }
+.search-box input { border: 0; outline: 0; background: transparent; flex: 1; height: 46px; min-width: 0; font-size: 13.5px; }
+.search-box input::placeholder { color: #9aa6b8; }
+
+.filters { padding: 0 22px 14px; }
+.filter-row { display: flex; gap: 7px; flex-wrap: wrap; }
+.filter-row + .filter-row { margin-top: 9px; }
+.chip {
+  border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+  padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  transition: .16s; white-space: nowrap;
+}
+.chip:hover { border-color: #bfd0e8; color: var(--primary); background: #f8fbff; }
+.chip.active {
+  background: linear-gradient(135deg, #2563eb, #3b82f6); border-color: #2563eb; color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(37, 99, 235, .85);
+}
+.chip.secondary.active { background: var(--teal); border-color: var(--teal); }
+
+.list-head {
+  display: flex; justify-content: space-between;
+  padding: 10px 22px;
+  background: linear-gradient(90deg, #f7faff, #fbfdff);
+  border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line);
+  font-size: 11px; font-weight: 650; color: var(--muted); letter-spacing: .4px;
+}
+
+.item-list { height: min(66vh, 720px); overflow-y: auto; overscroll-behavior: contain; }
+.item-list::-webkit-scrollbar, .bill-body::-webkit-scrollbar { width: 8px; }
+.item-list::-webkit-scrollbar-thumb, .bill-body::-webkit-scrollbar-thumb { background: #d6e0ee; border-radius: 8px; }
+.item-row {
+  display: flex; align-items: center; gap: 13px;
+  padding: 13px 22px; border-bottom: 1px solid var(--line-soft);
+  cursor: pointer; transition: background .14s;
+}
+.item-row:hover { background: linear-gradient(90deg, #f5f9ff, #fbfdff); }
+.item-row:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.item-main { flex: 1; min-width: 0; }
+.item-name { font-weight: 650; font-size: 13.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; line-height: 1.45; }
+.item-code {
+  color: #93a0b4; font-size: 11px; margin-top: 3px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.item-code span {
+  font-family: inherit; color: #a4afc0;
+  padding-left: 8px; border-left: 1px solid #dfe6f0;
+}
+.item-meta { text-align: right; flex-shrink: 0; }
+.item-price { font-weight: 750; font-size: 15.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.item-unit { font-size: 11px; color: var(--muted); }
+.add-btn {
+  width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px;
+  border: 1px solid #c7d8f8; background: #f5f9ff; color: var(--primary);
+  font-size: 18px; line-height: 1; display: grid; place-items: center; transition: .16s;
+}
+.add-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); transform: scale(1.06); }
+
+.tag { font-size: 10px; padding: 2px 7px; border-radius: 5px; font-weight: 700; white-space: nowrap; }
+.tag-surcharge { background: var(--amber-soft); color: var(--amber); }
+.tag-extension { background: var(--teal-soft); color: var(--teal); }
+.tag-ins-a { background: #eaf1ff; color: #1d4ed8; }
+.tag-ins-b { background: #f3e8ff; color: #7e22ce; }
+.tag-ins-c { background: #f1f5f9; color: #475569; }
+.tag-conflict { background: #fff1f2; color: var(--red); border: 1px solid #fecdd3; }
+.empty { text-align: center; color: var(--muted); padding: 46px 20px; }
+
+/* ---------- Bill ---------- */
+.bill {
+  display: flex; flex-direction: column;
+  max-height: calc(100vh - 122px);
+  position: sticky; top: 100px;
+}
+.bill-body { overflow-y: auto; flex: 1; min-height: 170px; padding: 0 18px 8px; overscroll-behavior: contain; }
+.empty-state { text-align: center; padding: 58px 24px 62px; color: var(--muted); }
+.empty-illustration {
+  width: 82px; height: 82px; margin: 0 auto 18px;
+  border-radius: 24px; display: grid; place-items: center;
+  background: linear-gradient(145deg, #eaf1ff, #e9fbf6);
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px #dbe8fb;
+}
+.empty-illustration svg { width: 40px; height: 40px; }
+.empty-state p { margin: 0 0 6px; font-weight: 700; color: var(--ink); font-size: 15px; }
+.empty-state span { font-size: 12px; line-height: 1.7; display: block; max-width: 240px; margin: 0 auto; }
+
+.line {
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 14px; margin-bottom: 10px;
+  background: #fff; box-shadow: var(--shadow-sm);
+  transition: border-color .16s, box-shadow .16s;
+}
+.line:hover { border-color: #cbd9ed; box-shadow: 0 4px 14px -6px rgba(16, 36, 62, .18); }
+.line.conflict {
+  border-color: #fda4af;
+  background: linear-gradient(180deg, #fff8f9, #fff);
+  box-shadow: 0 4px 14px -8px rgba(190, 18, 60, .28);
+}
+.line-head { display: flex; align-items: flex-start; gap: 10px; }
+.line-index {
+  width: 25px; height: 25px; flex: 0 0 25px;
+  border-radius: 8px; display: grid; place-items: center;
+  background: var(--primary-soft); color: var(--primary);
+  font-size: 10.5px; font-weight: 800;
+  font-family: ui-monospace, Consolas, monospace;
+  margin-top: 1px;
+}
+.line.conflict .line-index { background: #ffe4e6; color: var(--red); }
+.line-title { flex: 1; min-width: 0; }
+.line-name { font-weight: 700; font-size: 13.5px; line-height: 1.45; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.line-code { font-size: 10.5px; color: #95a2b6; margin-top: 3px; font-family: ui-monospace, Consolas, monospace; }
+.line-remove {
+  width: 30px; height: 30px; flex-shrink: 0;
+  border: 0; background: transparent; color: #a3afc0;
+  font-size: 19px; line-height: 1; padding: 0; border-radius: 8px;
+  display: grid; place-items: center; transition: .16s;
+}
+.line-remove:hover { background: #fff1f2; color: var(--red); }
+.line-controls { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 12px; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 10.5px; font-weight: 650; color: var(--muted); letter-spacing: .3px; }
+.field input, .field select {
+  border: 1px solid #dce4ef; border-radius: 9px; padding: 7px 10px; background: #fbfdff;
+  min-width: 74px; outline: 0; font-size: 13px; font-variant-numeric: tabular-nums;
+  transition: .16s;
+}
+.field input:focus, .field select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); background: #fff; }
+.field input[type=number] { width: 84px; }
+.stepper { display: flex; align-items: center; }
+.stepper button {
+  width: 32px; height: 36px; border: 1px solid #dce4ef; background: #f8fafc; color: var(--ink-2);
+  font-size: 16px; line-height: 1; transition: .16s;
+}
+.stepper button:first-child { border-radius: 9px 0 0 9px; }
+.stepper button:last-child { border-radius: 0 9px 9px 0; }
+.stepper button:hover { background: var(--primary-soft); color: var(--primary); }
+.stepper input { border-radius: 0 !important; text-align: center; border-left: 0 !important; border-right: 0 !important; width: 50px !important; }
+.line-note {
+  font-size: 11px; color: #0f766e; margin-top: 10px;
+  background: var(--teal-soft); border-left: 2px solid #5eead4;
+  padding: 7px 10px; border-radius: 0 8px 8px 0; white-space: pre-line; line-height: 1.6;
+}
+.line-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.line-foot > span:first-child { font-size: 11px; font-weight: 650; color: var(--muted); background: #f3f6fa; border-radius: 6px; padding: 3px 8px; }
+.line-amount { font-size: 17px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.3px; }
+.line-amount.adjust { color: var(--amber); }
+
+.alerts { margin: 0 18px 10px; }
+.alert {
+  background: var(--amber-soft); color: #9a3412;
+  border: 1px solid #fed7aa; border-radius: 12px;
+  padding: 11px 13px; font-size: 12px; line-height: 1.65; margin-bottom: 7px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Summary ---------- */
+.summary {
+  order: 3;
+  border-top: 1px solid var(--line);
+  padding: 17px 20px 8px;
+  background: linear-gradient(180deg, #fbfdff, #f5f9ff);
+}
+.summary-bar {
+  order: 4;
+  padding: 0 20px 20px;
+  background: linear-gradient(180deg, #f8fbff, #f5f9ff);
+}
+.summary-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.live-pill { font-size: 10.5px; color: var(--teal); font-weight: 650; display: inline-flex; align-items: center; gap: 5px; }
+.live-pill i { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 3px #d1fae5; }
+.summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat {
+  background: #fff; border: 1px solid var(--line); border-radius: 11px;
+  padding: 9px 10px; min-width: 0;
+}
+.stat span { display: block; font-size: 10.5px; color: var(--muted); margin-bottom: 2px; white-space: nowrap; }
+.stat strong { font-size: 13px; font-weight: 750; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.summary-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; color: var(--ink-2); font-size: 12.5px; }
+.summary-row.insurance { align-items: flex-start; margin-top: 13px; gap: 10px; }
+.ins-tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+.total-card {
+  margin-top: 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 15px 17px; border-radius: 14px;
+  background: linear-gradient(120deg, #2563eb, #3b82f6 68%, #0ea5e9);
+  color: #fff; box-shadow: 0 14px 26px -14px rgba(37, 99, 235, .72);
+}
+.total-card span { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .3px; }
+.total-card small { display: block; margin-top: 3px; font-size: 10px; color: rgba(255,255,255,.82); }
+.total-card strong { font-size: 27px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.6px; white-space: nowrap; }
+.summary-actions { display: flex; gap: 10px; margin-top: 14px; }
+.summary-actions .btn { flex: 1; }
+.disclaimer { margin: 11px 0 0; font-size: 10px; color: #9aa6b8; line-height: 1.5; }
+
+/* ---------- Modal ---------- */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(8, 20, 38, .55); backdrop-filter: blur(4px);
+  display: grid; place-items: center; padding: 20px;
+}
+.modal {
+  background: #fff; border-radius: 20px; width: min(640px, 100%);
+  max-height: 86vh; display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 28px 70px rgba(6, 18, 36, .32);
+}
+.modal-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  padding: 20px 23px 16px;
+  background: linear-gradient(135deg, #f6f9ff, #f2fbf9);
+  border-bottom: 1px solid var(--line);
+}
+.modal-head h3 { margin: 3px 0 0; font-size: 18px; font-weight: 750; }
+.modal-code { font-size: 10.5px; color: var(--primary); font-family: ui-monospace, Consolas, monospace; font-weight: 750; letter-spacing: .5px; }
+.modal-body { padding: 19px 23px; overflow-y: auto; }
+.modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 23px; border-top: 1px solid var(--line); background: #fafcff; }
+.modal-foot .btn { min-width: 108px; }
+.detail-section { margin-bottom: 17px; }
+.detail-section h4 {
+  margin: 0 0 7px; font-size: 12.5px; color: var(--primary); font-weight: 750;
+  border-left: 3px solid var(--primary); padding-left: 9px; letter-spacing: .3px;
+}
+.detail-section p { margin: 0; white-space: pre-line; font-size: 13.5px; color: var(--ink-2); line-height: 1.75; }
+.detail-facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 19px; }
+.fact { background: linear-gradient(145deg, #f5f9ff, #fafcff); border: 1px solid #e7eef9; border-radius: 11px; padding: 11px 13px; }
+.fact span { display: block; font-size: 10.5px; color: var(--muted); }
+.fact strong { font-size: 15px; font-weight: 750; }
+.related { display: flex; flex-wrap: wrap; gap: 8px; }
+.related button {
+  border: 1px solid var(--line); background: #fff; border-radius: 9px;
+  padding: 7px 11px; font-size: 12px; text-align: left; transition: .16s;
+}
+.related button:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+.help-list { padding-left: 20px; margin: 0; }
+.help-list li { margin-bottom: 10px; line-height: 1.75; color: var(--ink-2); }
+.help-note { margin-top: 16px; background: var(--primary-soft); border-left: 3px solid var(--primary); padding: 12px 14px; border-radius: 0 9px 9px 0; font-size: 12px; color: var(--ink-2); line-height: 1.7; }
+
+/* ---------- Export ---------- */
+.export-modal { width: min(520px, 100%); }
+.export-body { background: #f3f6fb; }
+.export-preview {
+  background: #fff; border: 1px solid var(--line); border-radius: 13px;
+  padding: 10px; max-height: 54vh; overflow: auto; box-shadow: var(--shadow-sm);
+}
+.export-preview img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.export-hint { margin: 12px 2px 0; font-size: 12px; color: var(--ink-2); line-height: 1.65; text-align: center; }
+.export-modal .modal-foot { flex-wrap: wrap; }
+.export-modal .modal-foot .btn { min-width: 0; }
+
+.toast {
+  position: fixed; bottom: 26px; left: 50%; z-index: 90;
+  transform: translateX(-50%) translateY(16px);
+  background: #10243e; color: #fff; padding: 11px 19px; border-radius: 11px;
+  font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none;
+  transition: .25s; box-shadow: 0 12px 30px rgba(16, 36, 62, .32);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1080px) {
+  .layout { grid-template-columns: 1fr; gap: 16px; }
+  .bill { position: static; max-height: none; }
+  .item-list { height: 60vh; }
+  .bill-body { max-height: none; }
+}
+
+@media (max-width: 720px) {
+  body { font-size: 15px; }
+  .topbar {
+    position: static; min-height: 0; padding: 12px 14px;
+    flex-wrap: wrap; gap: 11px;
+  }
+  .brand-icon { width: 40px; height: 40px; flex-basis: 40px; border-radius: 12px; }
+  .brand h1 { font-size: 16px; }
+  .brand p { font-size: 11px; }
+  .version-pill { font-size: 9.5px; padding: 2px 7px; }
+  .top-actions { width: 100%; justify-content: space-between; gap: 7px; }
+  .top-actions .btn { flex: 1; padding: 9px 8px; font-size: 12px; }
+  .switch-wrap { flex: 0 0 auto; padding: 8px 10px; }
+
+  .mobile-viewbar {
+    display: flex; position: sticky; top: 0; z-index: 25;
+    background: rgba(255,255,255,.96); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 12px; gap: 8px;
+  }
+  .view-tab {
+    flex: 1; min-width: 0;
+    border: 0; border-radius: 11px; background: #eef2f8; color: var(--ink-2);
+    padding: 10px 6px; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: .18s;
+  }
+  .view-tab svg { width: 16px; height: 16px; }
+  .view-tab.active {
+    background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff;
+    box-shadow: 0 7px 16px -9px rgba(37,99,235,.95);
+  }
+
+  .layout[data-mobile-view="catalog"] .bill { display: none; }
+  .layout[data-mobile-view="bill"] .catalog { display: none; }
+  .layout { padding: 12px; gap: 12px; }
+  .panel { border-radius: 16px; }
+
+  .panel-head { padding: 16px 16px 12px; }
+  .panel-head h2 { font-size: 16px; }
+  .search-box { margin: 0 16px 12px; }
+  .search-box input { height: 43px; font-size: 16px; }
+  .filters { padding: 0 16px 12px; }
+  .filter-row:first-child {
+    flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .filter-row:first-child::-webkit-scrollbar { display: none; }
+  .chip { padding: 8px 13px; font-size: 12.5px; }
+  .list-head { padding: 9px 16px; }
+  .item-list { height: calc(100vh - 330px); min-height: 380px; }
+  .item-row { padding: 13px 16px; gap: 10px; }
+  .item-name { font-size: 14px; }
+  .item-price { font-size: 16px; }
+  .add-btn { width: 40px; height: 40px; font-size: 21px; }
+
+  .bill { overflow: visible; }
+  .bill-body { padding: 0 12px 8px; }
+  .line { padding: 14px; }
+  .line-name { font-size: 14px; }
+  .line-amount { font-size: 18px; }
+  .line-remove { width: 36px; height: 36px; }
+  .stepper button { width: 38px; height: 40px; }
+  .field input, .field select { min-height: 40px; font-size: 16px; }
+  .field input[type=number] { width: 92px; }
+
+  .summary {
+    padding: 14px 15px 12px;
+    border-radius: 0;
+  }
+  .summary-bar {
+    position: sticky; bottom: 0; z-index: 12; order: 5;
+    padding: 10px 15px calc(11px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    border-radius: 16px 16px 0 0;
+    background: linear-gradient(180deg, #f7faff, #fbfdff);
+    box-shadow: 0 -10px 26px -12px rgba(16,36,62,.3);
+  }
+  .summary-bar .total-card { margin-top: 0; }
+  .summary-bar .disclaimer { display: none; }
+  .stat span { font-size: 9.5px; }
+  .stat strong { font-size: 12px; }
+  .total-card { padding: 13px 14px; }
+  .total-card strong { font-size: 25px; }
+  .summary-actions .btn { padding: 12px; }
+
+  .modal-overlay { padding: 0; align-items: flex-end; }
+  .modal { width: 100%; max-height: 88vh; border-radius: 20px 20px 0 0; }
+  .modal-head { padding: 18px 18px 14px; }
+  .modal-body { padding: 16px 18px; }
+  .modal-foot { padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); }
+  .modal-foot .btn { flex: 1; min-width: 0; padding: 13px; }
+  .export-modal .modal-foot { gap: 8px; }
+  .export-modal .modal-foot .btn { flex: 1 1 30%; padding: 12px 6px; font-size: 12px; }
+  .export-preview { max-height: 48vh; }
+  .detail-facts { gap: 8px; }
+  .fact strong { font-size: 14px; }
+  .related button { padding: 9px 12px; }
+  .toast { bottom: 20px; max-width: calc(100vw - 32px); text-align: center; }
+}
+
+@media (max-width: 400px) {
+  .brand h1 { font-size: 14px; }
+  .brand p { display: none; }
+  .version-pill { font-size: 9px; }
+  .switch-label { font-size: 12px; white-space: nowrap; }
+  .top-actions .btn { font-size: 11.5px; gap: 5px; }
+  .top-actions .btn svg { width: 14px; height: 14px; }
+  .field input[type=number] { width: 84px; }
+  .summary-grid { gap: 6px; }
+  .stat { padding: 8px 7px; }
+  .stat strong { font-size: 11px; }
+}
+
+@media print {
+  .mobile-viewbar { display: none !important; }
+  body { background: #fff; }
+  .topbar, .catalog, .summary-actions, .disclaimer, .line-remove, .add-btn, .alerts, .live-pill { display: none !important; }
+  .layout { display: block; padding: 0; }
+  .bill { border: 0; box-shadow: none; max-height: none; position: static; overflow: visible; }
+  .bill-body { overflow: visible; padding: 0; }
+  .panel-head { padding: 0 0 12px; }
+  .item-list { overflow: visible; height: auto; }
+  .field input, .field select, .stepper button { border: 0; background: transparent; }
+  .summary, .summary-bar { position: static; background: #fff; box-shadow: none; border-radius: 0; padding: 0; }
+  .summary-bar .disclaimer { display: block; }
+  .total-card { background: #fff; color: #000; border: 2px solid #000; box-shadow: none; }
+  .total-card small { color: #555; }
+  .line { box-shadow: none; break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12h3l2-5 3 10 3-7 2 4h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="brand-copy">
+        <div class="brand-line">
+          <h1>心血管费用计算器</h1>
+          <span class="version-pill">1219 执行版</span>
+        </div>
+        <p>心血管系统医疗服务价格 · 快速计费</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <label class="switch-wrap" title="6周岁及以下患者，自动带出儿童加收项">
+        <span class="switch-label">儿童患者</span>
+        <input type="checkbox" id="childToggle">
+        <span class="switch"></span>
+      </label>
+      <button class="btn btn-ghost" id="helpBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 3.7 2.2c-.9.5-1.3 1-1.3 2" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>
+        <span>使用说明</span>
+      </button>
+      <button class="btn btn-ghost" id="resetBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v5M14 11v5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>清空清单</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-viewbar" aria-label="视图切换">
+    <button type="button" class="view-tab active" data-view="catalog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+      <span>项目目录</span>
+    </button>
+    <button type="button" class="view-tab" data-view="bill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" stroke-linejoin="round"/><path d="M9 8h6M9 12h6" stroke-linecap="round"/></svg>
+      <span>计费清单</span><span class="view-count" id="viewCount">0</span>
+    </button>
+  </nav>
+
+  <main class="layout">
+    <section class="panel catalog" aria-label="项目目录">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="eyebrow">项目库</span>
+          <h2>项目目录</h2>
+        </div>
+        <span class="count-pill" id="catalogCount">共 294 项</span>
+      </div>
+
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="search" placeholder="搜索项目名称或编码，如：支架 / FKA10001" autocomplete="off">
+        <button id="clearSearch" class="icon-btn" type="button" title="清除" hidden>×</button>
+      </div>
+
+      <div class="filters">
+        <div class="filter-row" id="categoryFilters" role="group" aria-label="按类别筛选"></div>
+        <div class="filter-row secondary" id="typeFilters" role="group" aria-label="按项目类型筛选"></div>
+      </div>
+
+      <div class="list-head">
+        <span>服务项目</span>
+        <span>单价</span>
+      </div>
+      <div class="item-list" id="itemList"></div>
+      <div class="empty" id="catalogEmpty" hidden>未找到匹配的项目</div>
+    </section>
+
+    <section class="panel bill" aria-label="计费清单">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="eyebrow">实时计算</span>
+          <h2>计费清单</h2>
+        </div>
+        <span class="count-pill accent" id="billCount">0 项</span>
+      </div>
+
+      <div class="bill-body" id="billBody">
+        <div class="empty-state" id="billEmpty">
+          <div class="empty-illustration" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" stroke-linejoin="round"/><path d="M9 8h6M9 12h6M9 16h4" stroke-linecap="round"/></svg>
+          </div>
+          <p>开始你的计费清单</p>
+          <span>从项目目录中选择服务项目，系统将按计价规则实时计算</span>
+        </div>
+      </div>
+
+      <div class="alerts" id="alerts" hidden></div>
+
+      <div class="summary" id="summary" hidden>
+        <div class="summary-head">
+          <span class="eyebrow">费用概览</span>
+          <span class="live-pill"><i></i>实时更新</span>
+        </div>
+        <div class="summary-grid">
+          <div class="stat"><span>项目数</span><strong id="sumCount">0</strong></div>
+          <div class="stat"><span>项目合计</span><strong id="sumItems">¥0.00</strong></div>
+          <div class="stat"><span>加收 / 减收</span><strong id="sumAdjust">¥0.00</strong></div>
+        </div>
+        <div class="summary-row insurance">
+          <span>医保类别</span>
+          <div id="insBreakdown" class="ins-tags"></div>
+        </div>
+      </div>
+
+      <div class="summary-bar" id="summaryBar" hidden>
+        <div class="total-card">
+          <div>
+            <span>费用总计</span>
+            <small>辅助计算 · 实际收费以医院系统为准</small>
+          </div>
+          <strong id="grandTotal">¥0.00</strong>
+        </div>
+        <div class="summary-actions">
+          <button class="btn btn-secondary" id="copyBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" stroke-linecap="round"/></svg>
+            复制清单
+          </button>
+          <button class="btn btn-primary" id="printBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke-linecap="round"/><path d="M7 14h10v7H7z" stroke-linejoin="round"/></svg>
+            <span id="printBtnLabel">打印 / 导出</span>
+          </button>
+        </div>
+        <p class="disclaimer">本工具按所列价格说明辅助计算，实际收费以医院收费系统及当地政策为准。</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="detailModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal-head">
+        <div>
+          <span class="modal-code" id="detailCode"></span>
+          <h3 id="detailTitle"></h3>
+        </div>
+        <button class="icon-btn close" id="detailClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" id="detailClose2" type="button">关闭</button>
+        <button class="btn btn-primary" id="detailAdd" type="button">加入清单</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="helpModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <div>
+          <span class="modal-code">GUIDE</span>
+          <h3 id="helpTitle">使用说明</h3>
+        </div>
+        <button class="icon-btn close" id="helpClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="helpBody">
+        <ol class="help-list">
+          <li>在左侧<strong>搜索或筛选</strong>项目，点击项目卡片右侧的「＋」或点击项目查看详情后加入清单。</li>
+          <li>在清单中可直接调整<strong>数量</strong>；计时项目按分钟录入，系统依据「30分钟／60分钟／1小时周期」规则自动折算计费小时数。</li>
+          <li>血管类项目（支架、球囊等）按<strong>第二根起 50%</strong> 计收并自动封顶；部分项目提供不同术式价格，可在「计价方式」中切换。</li>
+          <li>勾选顶部「儿童患者」（≤6周岁）后，添加主项目时自动带出对应的儿童加收项。</li>
+          <li>「加收项」与「扩展项」为价格文件的子项：加收项在主项目价格基础上增加，扩展项按主项目价格执行。系统会在清单中标注类型。</li>
+          <li>清单底部实时显示费用总计与医保类别分布，可<strong>复制清单</strong>或<strong>打印 / 导出</strong>。</li>
+        </ol>
+        <div class="help-note">
+          <strong>计价规则来源：</strong>正式文件-1219执行-心血管系统_430-485.md 中的「使用说明」与「计价说明」。本工具为辅助计算，不替代医院收费系统。
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" id="helpClose2" type="button">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 移动端导出弹层 -->
+  <div class="modal-overlay" id="exportModal" hidden>
+    <div class="modal export-modal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+      <div class="modal-head">
+        <div>
+          <span class="modal-code">EXPORT</span>
+          <h3 id="exportTitle">导出清单</h3>
+        </div>
+        <button class="icon-btn close" id="exportClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body export-body">
+        <div class="export-preview"><img id="exportImage" alt="费用清单图片"></div>
+        <p class="export-hint">长按图片保存到相册，保存后可从相册打印或转发给同事。</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" id="exportCopyBtn" type="button">复制清单文本</button>
+        <button class="btn btn-primary" id="exportShareBtn" type="button" hidden>分享清单</button>
+        <button class="btn btn-ghost" id="exportClose2" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+window.PRICE_DATA = [
+  {
+    "seq": 1,
+    "code": "FKA10001",
+    "name": "心电监测费",
+    "service": "实时监测患者心率、心律、心电波形等，必要时监测呼吸频率、呼吸波形、血压、血氧饱和度等参数。",
+    "composition": "所定价格涵盖皮肤清洁、安放电极、连接设备、设定参数、实时监测等步骤所需的人力资源、设备运转成本与基本物质资源消耗。",
+    "unit": "小时",
+    "price": 10,
+    "note": "1.监测时长在30分钟（含）以内，按0.5小时计收；超过30分钟不足60分钟，按1小时计收。超过1小时后，以1小时为一个计费周期，每周期30分钟（含）以内不计费，30分钟以上按1小时累计计收。\n2.本项目指无创心电监测。无创指脉血氧饱和度监测按2元/小时计收，无创血压监测按2元/小时计收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10001",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": null,
+    "code": "FKA10001KZX01",
+    "name": "心电监测费-遥测心电监测（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "小时",
+    "price": 10,
+    "note": "本项目指为院内患者提供的监测服务，通过中心工作站实时监护心电变化。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10001KZX01",
+    "type": "extension",
+    "parent": "FKA10001",
+    "category": "检查与监测"
+  },
+  {
+    "seq": 2,
+    "code": "FKA10002",
+    "name": "常规心电图检查费",
+    "service": "通过心电图机体表采集十二导联及以下心电数据。",
+    "composition": "所定价格涵盖皮肤清洁、安放电极、连接设备、采集信号、数据分析、出具报告等步骤所需的人力资源、设备运转成本与基本物质资源消耗。",
+    "unit": "次",
+    "price": 35,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10002",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": null,
+    "code": "FKA10002JSX01",
+    "name": "常规心电图检查费-十二导联以上（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 5,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10002JSX01",
+    "type": "surcharge",
+    "parent": "FKA10002",
+    "category": "检查与监测"
+  },
+  {
+    "seq": 2,
+    "code": "FKA10002JSX11",
+    "name": "常规心电图检查费-心脏晚电位检查（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 15,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10002JSX11",
+    "type": "surcharge",
+    "parent": "FKA10002",
+    "category": "检查与监测"
+  },
+  {
+    "seq": null,
+    "code": "FKA10002KZX01",
+    "name": "常规心电图检查费-心电向量图（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 25,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10002KZX01",
+    "type": "extension",
+    "parent": "FKA10002",
+    "category": "检查与监测"
+  },
+  {
+    "seq": null,
+    "code": "FKA10002KZX11",
+    "name": "常规心电图检查费-频谱心电图（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 25,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10002KZX11",
+    "type": "extension",
+    "parent": "FKA10002",
+    "category": "检查与监测"
+  },
+  {
+    "seq": 3,
+    "code": "FKA10003",
+    "name": "心率变异性分析检查费",
+    "service": "通过连续记录心电图数据分析心率变化情况。",
+    "composition": "所定价格涵盖皮肤清洁、安放电极、连接设备、采集信号、数据分析、出具报告等步骤所需的人力资源、设备运转成本与基本物质资源消耗。",
+    "unit": "次",
+    "price": 60,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10003",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 4,
+    "code": "FKA10004",
+    "name": "心电图负荷检查费",
+    "service": "通过各类运动负荷或药物诱导试验等方式，对比监测心电和血压变化，协助诊断疾病。",
+    "composition": "所定价格涵盖皮肤清洁、安放电极、记录静息心电图、增加负荷、监测心电和血压变化、数据分析、出具报告等步骤所需的人力资源、设备运转成本与基本物质资源消耗。",
+    "unit": "次",
+    "price": 239,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10004",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 5,
+    "code": "FKA10005",
+    "name": "动态心电图检查费",
+    "service": "通过获取连续的心电图监测数据，协助诊断疾病。",
+    "composition": "所定价格涵盖皮肤清洁、安放电极、连接设备、采集信号、数据分析、出具报告等步骤所需的人力资源、设备运转成本与基本物质资源消耗。",
+    "unit": "日",
+    "price": 235,
+    "note": "1.单次检查收取不超过3天，个别患者确有必要的最多可收取5天费用。\n2.“日”指24小时，监测时间不满20小时不予计费。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10005",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 6,
+    "code": "FKA20001",
+    "name": "心腔内超声心动图检查费",
+    "service": "通过将超声探头置于心腔内部，观察心脏各个腔室情况。",
+    "composition": "所定价格涵盖皮肤清洁、静脉穿刺、置入导管、成像检查、撤除导管、数据分析、出具报告等步骤所需的人力资源、设备运转成本与基本物质资源消耗。",
+    "unit": "次",
+    "price": 1284,
+    "note": "",
+    "insurance": "乙类",
+    "workInsurance": "甲类",
+    "id": "FKA20001",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 7,
+    "code": "KKA10001",
+    "name": "经食管心脏调搏费",
+    "service": "通过食管电极对左心房或邻近心脏组织进行电刺激，进行电生理评估或终止室上速。",
+    "composition": "所定价格涵盖皮肤清洁、安置导管和电极、连接设备、电刺激、采集信号、数据分析、出具报告等步骤所需的人力资源、设备运转成本与基本物质资源消耗。",
+    "unit": "次",
+    "price": 170,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "KKA10001",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 8,
+    "code": "FKA10006",
+    "name": "心腔三维标测费",
+    "service": "通过动脉、静脉或心包置入三维标测电极，利用三维重建技术获取心腔三维结构。",
+    "composition": "所定价格涵盖应用各种三维标测技术构建心腔三维图像所需的人力资源与基本物质资源消耗。",
+    "unit": "次",
+    "price": 1444,
+    "note": "心外膜路径加收不超过100%。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10006",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 9,
+    "code": "FKA10007",
+    "name": "直立倾斜检查费",
+    "service": "通过改变体位，监测患者心率、血压和神智的变化，协助诊断疾病。",
+    "composition": "所定价格涵盖皮肤清洁、安放电极、患者固定、改变体位、监测心电和血压变化、观察患者表现、数据分析、出具报告等步骤所需的人力资源与基本物质资源消耗。",
+    "unit": "次",
+    "price": 214,
+    "note": "不与“心电监测费”同时收取。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10007",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 10,
+    "code": "FKA10008",
+    "name": "6分钟步行检查费",
+    "service": "通过步行速度评估患者心脏功能及运动耐力。",
+    "composition": "所定价格涵盖设备准备、测试过程中生命体征监测、撤除设备、出具报告等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 34,
+    "note": "不与“心电监测费”同时收取。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10008",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 11,
+    "code": "FKA10009",
+    "name": "无创动态血压监测费",
+    "service": "通过无创的方式连续监测患者血压，获取24小时中多次血压监测数据。",
+    "composition": "所定价格涵盖固定袖带、动态监测血压、采集数据、撤除袖带、分析、出具报告等步骤所需的人力资源与基本物质资源消耗。",
+    "unit": "日",
+    "price": 150,
+    "note": "“日”指24小时，监测时间不满20小时不予计费。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10009",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 12,
+    "code": "FKA10010",
+    "name": "无创肢体动脉检查费",
+    "service": "通过无创的方式评估外周动脉病变情况。",
+    "composition": "所定价格涵盖皮肤清洁、节段性测压或安置传感器、采集数据、撤除传感器、分析、出具报告等步骤所需的人力资源与基本物质资源消耗。",
+    "unit": "次",
+    "price": 80,
+    "note": "指同时检查四肢。仅检查部分肢体按20元/肢体计收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10010",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 13,
+    "code": "KKA10003",
+    "name": "心脏电除颤/电复律费",
+    "service": "通过体外直流电除颤/电复律以改变心律。",
+    "composition": "所定价格涵盖设备安装、除颤或复律、撤除设备等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 75,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "KKA10003",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 14,
+    "code": "FKA10011",
+    "name": "连续无创容积变异指数监测费",
+    "service": "通过无创方式连续监测评估患者的血容量状态和液体反应性。",
+    "composition": "所定价格涵盖连接设备，连续测量无创容积变异指数、记录数据、撤除设备等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "小时",
+    "price": 11,
+    "note": "监测时长在30分钟（含）以内，按0.5小时计收；超过30分钟不足60分钟，按1小时计收。超过1小时后，以1小时为一个计费周期，每周期30分钟（含）以内不计费，30分钟以上按1小时累计计收。",
+    "insurance": "乙类",
+    "workInsurance": "甲类",
+    "id": "FKA10011",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 15,
+    "code": "FKA10012",
+    "name": "有创血流动力学监测费",
+    "service": "通过侵入性的方式测量血流动力学参数指标。",
+    "composition": "所定价格涵盖连接设备、监测血流动力学相关数据、撤除设备等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "小时",
+    "price": 50,
+    "note": "1.监测时长在30分钟（含）以内，按0.5小时计收；超过30分钟不足60分钟，按1小时计收。超过1小时后，以1小时为一个计费周期，每周期30分钟（含）以内不计费，30分钟以上按1小时累计计收。\n2.无创血流动力学监测按25元/小时计收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10012",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 16,
+    "code": "FKA10013",
+    "name": "无创血流动力学检查费",
+    "service": "通过非侵入性的各种检查方法测量血流动力学参数指标。",
+    "composition": "所定价格涵盖连接设备、监测血流动力学相关数据、撤除设备等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "项",
+    "price": 32,
+    "note": "本项目中的“各种检查方法”指：心血流图、心尖搏动图、心音图、心阻抗图、心排出量检查。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10013",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 17,
+    "code": "KKA10004",
+    "name": "体外反搏治疗费",
+    "service": "通过气囊使主动脉内收缩期血压降低和舒张期血压增高。",
+    "composition": "所定价格涵盖皮肤清洁、连接体外反搏设备行体外反搏治疗、撤除设备等所需步骤的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 70,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "KKA10004",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": 18,
+    "code": "KKA10005",
+    "name": "心脏植入式装置适配费",
+    "service": "对已置入的心脏植入式电子装置进行程控测试。",
+    "composition": "所定价格涵盖心脏植入式电子装置连接、数据读取分析、参数调整、功能优化、安全性检查等步骤所需的人力资源和基本物资消耗。",
+    "unit": "次",
+    "price": 40,
+    "note": "1.需在检查或手术治疗前后分别调整的按一次费用收取。\n2.植入手术后的初次调试不得收取费用。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "KKA10005",
+    "type": "main",
+    "parent": null,
+    "category": "检查与监测"
+  },
+  {
+    "seq": null,
+    "code": "KKA10005KZX01",
+    "name": "心脏植入式装置适配费-远程适配（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 40,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "KKA10005KZX01",
+    "type": "extension",
+    "parent": "KKA10005",
+    "category": "检查与监测"
+  },
+  {
+    "seq": 19,
+    "code": "EACKU002",
+    "name": "冠状动脉造影费",
+    "service": "通过介入的方式对冠状动脉进行检查。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、冠状动脉造影、撤除、闭合血管通路等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 2000,
+    "note": "1.单独行左心室造影按1000元/次计收。\n2.右心室造影按1000元/次计收；左心房造影按1000元/次计收；右心房造影按1000元/次计收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "EACKU002",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 19,
+    "code": "EACKU002JSX01",
+    "name": "冠状动脉造影费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 600,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "EACKU002JSX01",
+    "type": "surcharge",
+    "parent": "EACKU002",
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": null,
+    "code": "EACKU002JSX11",
+    "name": "冠状动脉造影费-桥血管造影（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 600,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "EACKU002JSX11",
+    "type": "surcharge",
+    "parent": "EACKU002",
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": null,
+    "code": "EACKU002JSX21",
+    "name": "冠状动脉造影费-左心室造影（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 200,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "EACKU002JSX21",
+    "type": "surcharge",
+    "parent": "EACKU002",
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 20,
+    "code": "FKU10001",
+    "name": "冠状动脉腔内影像学检查费",
+    "service": "在冠状动脉造影基础上进行腔内影像学检查。",
+    "composition": "所定价格涵盖连接设备、观察心腔内影像情况、撤除设备等步骤所需的人力资源和基本物质资源消耗。不含冠状动脉造影。",
+    "unit": "次",
+    "price": 1869,
+    "note": "本项目中的“冠状动脉腔内影像学检查费”指：冠状动脉血管内超声检查、冠状动脉光学相干断层成像。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKU10001",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 21,
+    "code": "FKU10002",
+    "name": "冠状动脉血流储备功能检查费",
+    "service": "在冠状动脉造影基础上进行血流储备功能检查。",
+    "composition": "所定价格涵盖连接设备、测量冠状动脉血流储备功能、撤除设备等步骤所需的人力资源和基本物质资源消耗。不含冠状动脉造影。",
+    "unit": "次",
+    "price": 550,
+    "note": "本项目中的“冠状动脉血流储备功能检查费”指：冠状动脉造影检查中通过压力导丝、传感器、造影图像等方式获取的血流储备功能情况，包括但不限于FFR、CFR、QFR、caFFR、iFR等不同测定方法。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKU10002",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 22,
+    "code": "FKU10003",
+    "name": "冠状动脉微循环阻力检查费",
+    "service": "在冠状动脉造影基础上进行微循环阻力检查。",
+    "composition": "所定价格涵盖连接设备、测量冠状动脉微循环阻力、撤除设备等步骤所需的人力资源和基本物质资源消耗。不含冠状动脉造影。",
+    "unit": "次",
+    "price": 1200,
+    "note": "本项目中的“冠状动脉微循环阻力检查费”指：冠状动脉造影检查中通过压力导丝、传感器、造影图像等方式获取的冠脉微循环阻力情况，包括但不限于IMR、caIMR等不同测定方法。",
+    "insurance": "乙类",
+    "workInsurance": "甲类",
+    "id": "FKU10003",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 23,
+    "code": "HKU10001",
+    "name": "冠状动脉支架置入费",
+    "service": "通过支架扩张冠状动脉。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、支架置入、确认治疗效果、撤除、闭合通路，必要时球囊扩张等手术步骤所需的人力资源和基本物质资源消耗。不含冠状动脉造影。",
+    "unit": "血管",
+    "price": 4320,
+    "note": "1.本项目中的“血管”指：左主干、左前降支、左回旋支、右冠状动脉及每支桥血管。\n2.同一血管不与“冠状动脉球囊扩张费”同时收取。\n3.第二根血管起按50%计收，本项目最高收费不超过8640元。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKU10001",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": null,
+    "code": "HKU10001JSX01",
+    "name": "冠状动脉支架置入费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "血管",
+    "price": 1296,
+    "note": "第二根血管起按50%计收，本项目最高加收不超过2592元。",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKU10001JSX01",
+    "type": "surcharge",
+    "parent": "HKU10001",
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 24,
+    "code": "HKU10002",
+    "name": "冠状动脉球囊扩张费",
+    "service": "通过球囊扩张冠状动脉。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、球囊扩张、确认治疗效果、撤除、闭合通路等手术步骤所需的人力资源和基本物质资源消耗。不含冠状动脉造影。",
+    "unit": "血管",
+    "price": 3000,
+    "note": "1.本项目中的“血管”指：左主干、左前降支、左回旋支、右冠状动脉及每支桥血管。\n2.同一血管不与“冠状动脉支架置入费”同时收取。\n3.第二根血管起按50%计收，本项目最高收费不超过6000元。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKU10002",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": null,
+    "code": "HKU10002JSX01",
+    "name": "冠状动脉球囊扩张费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "血管",
+    "price": 900,
+    "note": "第二根血管起按50%计收，本项目最高加收不超过1800元。",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKU10002JSX01",
+    "type": "surcharge",
+    "parent": "HKU10002",
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 25,
+    "code": "HKU10003",
+    "name": "冠状动脉慢性完全闭塞血管逆向再通治疗费",
+    "service": "通过血管闭塞端近段及远端两端操作疏通血管。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、连通闭塞段两端、确认治疗效果、撤除、闭合血管通路等所需手术步骤的人力资源和基本物质资源消耗。不含冠状动脉造影。",
+    "unit": "血管",
+    "price": 5000,
+    "note": "1.本项目中的“血管”指：左主干、左前降支、左回旋支、右冠状动脉及每支桥血管。\n2.第二根血管起按50%计收，本项目最高收费不超过10000元。\n3.正向再通按2500元/血管计收，第二根血管起按50%计收，本项目最高收费不超过5000元。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKU10003",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 25,
+    "code": "HKU10003JSX01",
+    "name": "冠状动脉慢性完全闭塞血管逆向再通治疗费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "血管",
+    "price": 1500,
+    "note": "1.第二根血管起按50%计收，本项目最高加收不超过3000元。\n2.正向再通按750元/血管加收，第二根血管起按50%计收，本项目最高加收不超过1500元。",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKU10003JSX01",
+    "type": "surcharge",
+    "parent": "HKU10003",
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 26,
+    "code": "HKU10004",
+    "name": "冠状动脉腔内减容费",
+    "service": "通过激光、旋切、旋磨、振波、血栓抽吸等各种物理或机械方式消除斑块或血栓。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、消除斑块、确认治疗效果、撤除、闭合通路等手术步骤所需的人力资源和基本物质资源消耗。不含冠状动脉造影。",
+    "unit": "血管",
+    "price": 3000,
+    "note": "1.本项目中的“血管”指：左主干、左前降支、左回旋支、右冠状动脉及每支桥血管。\n2.第二根血管起按50%计收，本项目最高收费不超过6000元。\n3.仅行血栓抽吸按900元/血管计收，第二根血管起按50%计收，本项目最高收费不超过1800元。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKU10004",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": null,
+    "code": "HKU10004JSX01",
+    "name": "冠状动脉腔内减容费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "血管",
+    "price": 900,
+    "note": "1.第二根血管起按50%计收，本项目最高加收不超过1800元。\n2.仅行血栓抽吸按270元/血管加收，第二根血管起按50%计收，本项目最高加收不超过540元。",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKU10004JSX01",
+    "type": "surcharge",
+    "parent": "HKU10004",
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 27,
+    "code": "HKU10005",
+    "name": "冠状动脉溶栓费",
+    "service": "通过介入方式对冠状动脉进行溶栓治疗。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、溶栓、确认治疗效果、撤除、闭合通路等手术步骤所需的人力资源和基本物质资源消耗。不含冠状动脉造影。",
+    "unit": "次",
+    "price": 1100,
+    "note": "",
+    "insurance": "乙类",
+    "workInsurance": "甲类",
+    "id": "HKU10005",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": null,
+    "code": "HKU10005JSX01",
+    "name": "冠状动脉溶栓费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 330,
+    "note": "",
+    "insurance": "乙类",
+    "workInsurance": "丙类",
+    "id": "HKU10005JSX01",
+    "type": "surcharge",
+    "parent": "HKU10005",
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 28,
+    "code": "HLB63001",
+    "name": "主动脉内球囊反搏安装费",
+    "service": "安装并运行球囊反搏设备。",
+    "composition": "所定价格涵盖经皮穿刺或切开、球囊导管送至降主动脉、固定导管、连接机器、启动反搏等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 2500,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLB63001",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": null,
+    "code": "HLB63001JSX01",
+    "name": "主动脉内球囊反搏安装费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 750,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLB63001JSX01",
+    "type": "surcharge",
+    "parent": "HLB63001",
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 29,
+    "code": "HLB63002",
+    "name": "主动脉内球囊反搏取出费",
+    "service": "停止并撤除球囊反搏设备。",
+    "composition": "所定价格涵盖停止设备、球囊排气、撤除导管、缝合或压迫止血等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 409,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLB63002",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": null,
+    "code": "HLB63002JSX01",
+    "name": "主动脉内球囊反搏取出费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 123,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLB63002JSX01",
+    "type": "surcharge",
+    "parent": "HLB63002",
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 30,
+    "code": "FKA10014",
+    "name": "主动脉内球囊反搏运行监测费",
+    "service": "持续监测患者的反搏压及心功能，根据情况进行实时调整。",
+    "composition": "所定价格涵盖监测患者的反搏压及心功能、调整机器工作模式及参数、记录参数及患者相关指标等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "小时",
+    "price": 60,
+    "note": "监测时长在30分钟（含）以内，按0.5小时计收；超过30分钟不足60分钟，按1小时计收。超过1小时后，以1小时为一个计费周期，每周期30分钟（含）以内不计费，30分钟以上按1小时累计计收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10014",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 31,
+    "code": "FKA10015",
+    "name": "右心导管检查费",
+    "service": "通过导管检查测量中心静脉压、右心室压、心输出量、肺动脉压等指标。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、置入鞘管、测定压力、撤除、闭合通路等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 1188,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10015",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": null,
+    "code": "FKA10015JSX01",
+    "name": "右心导管检查费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 356,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "FKA10015JSX01",
+    "type": "surcharge",
+    "parent": "FKA10015",
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 32,
+    "code": "FKA10016",
+    "name": "左心导管检查费",
+    "service": "通过导管检查测量主动脉压、左心室压等指标。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、置入鞘管、测定压力、撤除、闭合通路等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 1188,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10016",
+    "type": "main",
+    "parent": null,
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": null,
+    "code": "FKA10016JSX01",
+    "name": "左心导管检查费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 356,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "FKA10016JSX01",
+    "type": "surcharge",
+    "parent": "FKA10016",
+    "category": "冠脉介入诊疗"
+  },
+  {
+    "seq": 33,
+    "code": "HKR10001",
+    "name": "主动脉瓣成形费（介入）",
+    "service": "通过介入的方式治疗主动脉瓣瓣膜狭窄或关闭不全。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、病变瓣膜成形、撤除、闭合血管通路等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 3600,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKR10001",
+    "type": "main",
+    "parent": null,
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKR10001JSX01",
+    "name": "主动脉瓣成形费（介入）-瓣中瓣/环中瓣修复（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 720,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKR10001JSX01",
+    "type": "surcharge",
+    "parent": "HKR10001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKR10001JSX11",
+    "name": "主动脉瓣成形费（介入）-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1080,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKR10001JSX11",
+    "type": "surcharge",
+    "parent": "HKR10001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKR10001KZX01",
+    "name": "主动脉瓣成形费（介入）-肺动脉瓣成形（介入）（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 3600,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKR10001KZX01",
+    "type": "extension",
+    "parent": "HKR10001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 34,
+    "code": "HKQ10001",
+    "name": "二尖瓣成形费（介入）",
+    "service": "通过介入的方式治疗二尖瓣瓣膜狭窄或关闭不全。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、病变瓣膜成形、撤除、闭合血管通路等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 6000,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKQ10001",
+    "type": "main",
+    "parent": null,
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKQ10001JSX01",
+    "name": "二尖瓣成形费（介入）-瓣中瓣/环中瓣修复（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1200,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKQ10001JSX01",
+    "type": "surcharge",
+    "parent": "HKQ10001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKQ10001JSX11",
+    "name": "二尖瓣成形费（介入）-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1800,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKQ10001JSX11",
+    "type": "surcharge",
+    "parent": "HKQ10001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKQ10001KZX01",
+    "name": "二尖瓣成形费（介入）-三尖瓣成形（介入）（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 6000,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKQ10001KZX01",
+    "type": "extension",
+    "parent": "HKQ10001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKQ10001KZX11",
+    "name": "二尖瓣成形费（介入）-缘对缘修复（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 6000,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKQ10001KZX11",
+    "type": "extension",
+    "parent": "HKQ10001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 35,
+    "code": "HKR20001",
+    "name": "主动脉瓣置换费（介入）",
+    "service": "通过介入的方式用人工瓣膜替换病变瓣膜。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、人工瓣膜输送、撤除、闭合血管通路等手术步骤所需的人力资源和基本物质治疗消耗。",
+    "unit": "次",
+    "price": 6542,
+    "note": "",
+    "insurance": "甲类（限三级定点医疗机构）",
+    "workInsurance": "甲类（限三级定点医疗机构）",
+    "id": "HKR20001",
+    "type": "main",
+    "parent": null,
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKR20001JSX01",
+    "name": "主动脉瓣置换费（介入）-瓣中瓣/环中瓣修复（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1308,
+    "note": "",
+    "insurance": "甲类（限三级定点医疗机构）",
+    "workInsurance": "甲类（限三级定点医疗机构）",
+    "id": "HKR20001JSX01",
+    "type": "surcharge",
+    "parent": "HKR20001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKR20001JSX11",
+    "name": "主动脉瓣置换费（介入）-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1963,
+    "note": "",
+    "insurance": "甲类（限三级定点医疗机构）",
+    "workInsurance": "丙类",
+    "id": "HKR20001JSX11",
+    "type": "surcharge",
+    "parent": "HKR20001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKR20001KZX01",
+    "name": "主动脉瓣置换费（介入）-肺动脉瓣置换（介入）（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 6542,
+    "note": "",
+    "insurance": "甲类（限三级定点医疗机构）",
+    "workInsurance": "甲类（限三级定点医疗机构）",
+    "id": "HKR20001KZX01",
+    "type": "extension",
+    "parent": "HKR20001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 36,
+    "code": "HKQ20001",
+    "name": "二尖瓣置换费（介入）",
+    "service": "通过介入的方式用人工瓣膜替换病变瓣膜。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、人工瓣膜输送、撤除、闭合血管通路等手术步骤所需的人力资源和基本物质治疗消耗。",
+    "unit": "次",
+    "price": 7000,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKQ20001",
+    "type": "main",
+    "parent": null,
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKQ20001JSX01",
+    "name": "二尖瓣置换费（介入）-瓣中瓣/环中瓣修复（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1400,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKQ20001JSX01",
+    "type": "surcharge",
+    "parent": "HKQ20001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKQ20001JSX11",
+    "name": "二尖瓣置换费（介入）-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2100,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKQ20001JSX11",
+    "type": "surcharge",
+    "parent": "HKQ20001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKQ20001KZX01",
+    "name": "二尖瓣置换费（介入）-三尖瓣置换（介入）（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 7000,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKQ20001KZX01",
+    "type": "extension",
+    "parent": "HKQ20001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 37,
+    "code": "HL950001",
+    "name": "结构性心脏病封堵费（常规）",
+    "service": "通过介入的方式治疗结构性心脏病。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、释放封堵装置、撤除、闭合血管通路等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 3000,
+    "note": "1.本项目中的“常规”指：包括但不限于动脉导管未闭、房间隔缺损、室间隔缺损、卵圆孔未闭以及左心耳封堵等情况。\n2.同时涉及多个疾病的可分别计费。\n3.左心耳封堵按3300元/次计收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HL950001",
+    "type": "main",
+    "parent": null,
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HL950001JSX01",
+    "name": "结构性心脏病封堵费（常规）-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 900,
+    "note": "1.左心耳封堵儿童加收同此收费。\n2.同时涉及多个疾病的儿童加收可分别计费。",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HL950001JSX01",
+    "type": "surcharge",
+    "parent": "HL950001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 38,
+    "code": "HL950002",
+    "name": "结构性心脏病封堵费（复杂）",
+    "service": "通过介入的方式治疗复杂结构性心脏病。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、释放封堵装置、撤除、闭合血管通路等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4800,
+    "note": "1.本项目中的“复杂”指：肺动静脉瘘、冠状动脉瘘、主动脉窦瘤、瓣周漏、吻合口漏。\n2.同时涉及多个疾病的可分别计费。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HL950002",
+    "type": "main",
+    "parent": null,
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HL950002JSX01",
+    "name": "结构性心脏病封堵费（复杂）-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1440,
+    "note": "同时涉及多个疾病的儿童加收可分别计费。",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HL950002JSX01",
+    "type": "surcharge",
+    "parent": "HL950002",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 39,
+    "code": "HKL10001",
+    "name": "房间隔分流费",
+    "service": "通过穿刺、消融、介入等方式制造房间隔交通。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、制造房间隔交通、闭合血管通路等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 2091,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKL10001",
+    "type": "main",
+    "parent": null,
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKL10001JSX01",
+    "name": "房间隔分流费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 627,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKL10001JSX01",
+    "type": "surcharge",
+    "parent": "HKL10001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 40,
+    "code": "HKT10001",
+    "name": "肥厚型心肌病消融费",
+    "service": "通过介入的方式消融肥厚的室间隔。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、采用不同的消融能量或介质进行消融、撤除、闭合血管通路等手术步骤所需的人力资源和基本物质资源消耗。不含冠状动脉造影。",
+    "unit": "次",
+    "price": 2700,
+    "note": "本项目中的“消融能量或介质”指：包括但不限于化学、射频、冷冻、脉冲等方式。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT10001",
+    "type": "main",
+    "parent": null,
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKT10001JSX01",
+    "name": "肥厚型心肌病消融费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 810,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT10001JSX01",
+    "type": "surcharge",
+    "parent": "HKT10001",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 41,
+    "code": "HKT10002",
+    "name": "心律失常消融费（常规）",
+    "service": "通过介入的方式消融心律失常病灶。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、穿刺、采用不同的消融能量或介质进行消融、撤除、闭合血管通路等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 3231,
+    "note": "1.本项目中的“心律失常病灶”指：包括但不限于阵发性室上性心动过速、预激综合症、I型心房扑动、房性早搏、室性早搏、房性心动过速、非器质性心脏病的室性心动过速。\n2.消融能量或介质包括但不限于化学、射频、冷冻、脉冲等方式。\n3.不同侧加收不超过50%。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT10002",
+    "type": "main",
+    "parent": null,
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKT10002JSX01",
+    "name": "心律失常消融费（常规）-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 969,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT10002JSX01",
+    "type": "surcharge",
+    "parent": "HKT10002",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 42,
+    "code": "HKT10003",
+    "name": "心律失常消融费（复杂）",
+    "service": "通过介入的方式消融复杂心律失常病灶。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、建立通路、穿刺、采用不同的消融能量或介质进行消融、撤除、闭合血管通路等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4323,
+    "note": "1.本项目中的“心律失常病灶”指：心房颤动、II型心房扑动、器质性心脏病的室性心动过速。\n2.消融能量或介质包括但不限于化学、射频、冷冻、脉冲等方式。\n3.不同侧加收不超过50%。\n4.一次消融指基础术式肺静脉隔离消融，每增加一种术式可加收不超过50%，术式包括线性消融、上腔静脉消融、碎裂电位消融、神经节丛消融，最多加收不超过4323元。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT10003",
+    "type": "main",
+    "parent": null,
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 42,
+    "code": "HKT10003JSX01",
+    "name": "心律失常消融费（复杂）-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1297,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT10003JSX01",
+    "type": "surcharge",
+    "parent": "HKT10003",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 43,
+    "code": "HKT10004",
+    "name": "肾动脉去神经费",
+    "service": "通过介入的方式消融肾交感神经。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、穿刺、放置鞘管、消融治疗，撤除、闭合通路等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 3980,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT10004",
+    "type": "main",
+    "parent": null,
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKT10004JSX01",
+    "name": "肾动脉去神经费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1194,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT10004JSX01",
+    "type": "surcharge",
+    "parent": "HKT10004",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 44,
+    "code": "HKT10005",
+    "name": "肺动脉去神经费",
+    "service": "通过介入的方式消融肺交感神经。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、穿刺、放置鞘管、消融治疗，撤除、闭合通路等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 3980,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT10005",
+    "type": "main",
+    "parent": null,
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "HKT10005JSX01",
+    "name": "肺动脉去神经费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1194,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT10005JSX01",
+    "type": "surcharge",
+    "parent": "HKT10005",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 45,
+    "code": "FKA10017",
+    "name": "有创心内电生理检查费",
+    "service": "通过介入的方式诱发和诊断心律失常以及验证导管消融有效性。",
+    "composition": "所定价格涵盖介入手术计划、术区准备、消毒铺巾、建立通路、放置导管、电生理检查和分析、药物激发、撤出导管、闭合通路等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 1688,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10017",
+    "type": "main",
+    "parent": null,
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": null,
+    "code": "FKA10017JSX01",
+    "name": "有创心内电生理检查费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 506,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "FKA10017JSX01",
+    "type": "surcharge",
+    "parent": "FKA10017",
+    "category": "瓣膜介入与消融"
+  },
+  {
+    "seq": 46,
+    "code": "HKT20001",
+    "name": "植入式心电监测器安装费",
+    "service": "通过皮下植入心电监测器，监测患者心电活动。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、皮下植入、缝合，心电事件记录及存储等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 900,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20001",
+    "type": "main",
+    "parent": null,
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20001JSX01",
+    "name": "植入式心电监测器安装费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 270,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT20001JSX01",
+    "type": "surcharge",
+    "parent": "HKT20001",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": 47,
+    "code": "HKT20002",
+    "name": "植入式心电监测器取出费",
+    "service": "通过手术取出植入式心电监测器。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、取出、缝合等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 100,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20002",
+    "type": "main",
+    "parent": null,
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20002JSX01",
+    "name": "植入式心电监测器取出费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 30,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT20002JSX01",
+    "type": "surcharge",
+    "parent": "HKT20002",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": 48,
+    "code": "HKT20003",
+    "name": "永久起搏器安装费",
+    "service": "通过介入的方式安装单腔、双腔或无导线永久起搏器。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、皮下囊袋制备、心房或心室起搏电极植入、参数调试、起搏器安置、缝合、程控测试等诊疗步骤的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 2714,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20003",
+    "type": "main",
+    "parent": null,
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20003JSX01",
+    "name": "永久起搏器安装费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 814,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT20003JSX01",
+    "type": "surcharge",
+    "parent": "HKT20003",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20003JSX11",
+    "name": "永久起搏器安装费-三腔起搏器/除颤器安装（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1628,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20003JSX11",
+    "type": "surcharge",
+    "parent": "HKT20003",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": 48,
+    "code": "HKT20003KZX01",
+    "name": "永久起搏器安装费-植入式心脏复律除颤器安装（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2714,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20003KZX01",
+    "type": "extension",
+    "parent": "HKT20003",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20003KZX11",
+    "name": "永久起搏器安装费-植入式心脏收缩力调节器安装（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2714,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20003KZX11",
+    "type": "extension",
+    "parent": "HKT20003",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": 49,
+    "code": "HKT20004",
+    "name": "永久起搏器电极取出费",
+    "service": "通过介入的方式取出原永久起搏器起搏电极导线。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、取出原永久起搏器起搏电极导线、缝合等手术步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 3368,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20004",
+    "type": "main",
+    "parent": null,
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20004JSX01",
+    "name": "永久起搏器电极取出费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1010,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT20004JSX01",
+    "type": "surcharge",
+    "parent": "HKT20004",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20004JSX11",
+    "name": "永久起搏器电极取出费-结扎包埋（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1010,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20004JSX11",
+    "type": "surcharge",
+    "parent": "HKT20004",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20004JSX21",
+    "name": "永久起搏器电极取出费-导线调整（减收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1010,
+    "note": "永久起搏器/除颤器/心脏收缩力调节器电极植入同此收费。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20004JSX21",
+    "type": "surcharge",
+    "parent": "HKT20004",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": 49,
+    "code": "HKT20004KZX01",
+    "name": "永久起搏器电极取出费-植入式心脏复律除颤器电极取出（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 3368,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20004KZX01",
+    "type": "extension",
+    "parent": "HKT20004",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20004KZX11",
+    "name": "永久起搏器电极取出费-植入式心脏收缩力调节器电极取出（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 3368,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20004KZX11",
+    "type": "extension",
+    "parent": "HKT20004",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": 50,
+    "code": "HKT20005",
+    "name": "永久起搏器更换费",
+    "service": "通过介入的方式取出原起搏器，更换新的起搏器。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、切口囊袋，取出原起搏器、调整起搏器囊袋大小、原导线测试，导线与新起搏器连接、缝合等手术步骤所需的人力资源和基本物资消耗。",
+    "unit": "次",
+    "price": 1800,
+    "note": "若为器械升级手术应按照相应器械的安装费收取。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20005",
+    "type": "main",
+    "parent": null,
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20005JSX01",
+    "name": "永久起搏器更换费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 540,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT20005JSX01",
+    "type": "surcharge",
+    "parent": "HKT20005",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20005KZX01",
+    "name": "永久起搏器更换费-植入式心脏复律除颤器更换（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1800,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20005KZX01",
+    "type": "extension",
+    "parent": "HKT20005",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20005KZX11",
+    "name": "永久起搏器更换费-植入式心脏收缩力调节器更换（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1800,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20005KZX11",
+    "type": "extension",
+    "parent": "HKT20005",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": 51,
+    "code": "HKT20006",
+    "name": "永久起搏器取出费",
+    "service": "通过介入的方式取出原起搏器并结扎包埋导线。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、切口囊袋、取出起搏器、处理包埋原导线、缝合等手术步骤所需的人力资源和基本物资消耗。",
+    "unit": "次",
+    "price": 900,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20006",
+    "type": "main",
+    "parent": null,
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20006JSX01",
+    "name": "永久起搏器取出费-囊袋清创（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 270,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20006JSX01",
+    "type": "surcharge",
+    "parent": "HKT20006",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20006JSX11",
+    "name": "永久起搏器取出费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 270,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT20006JSX11",
+    "type": "surcharge",
+    "parent": "HKT20006",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20006KZX01",
+    "name": "永久起搏器取出费-植入式心脏复律除颤器取出（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 900,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20006KZX01",
+    "type": "extension",
+    "parent": "HKT20006",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20006KZX11",
+    "name": "永久起搏器取出费-植入式心脏收缩力调节器取出（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 900,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20006KZX11",
+    "type": "extension",
+    "parent": "HKT20006",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": 52,
+    "code": "HKT20007",
+    "name": "心外膜永久起搏器植入费",
+    "service": "通过手术的方式安装心外膜永久起搏器。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、心外膜电极植入、囊袋制备、参数调试、起搏器安置、缝合、程控测试等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 1029,
+    "note": "心外膜临时起搏器植入按686元/次计收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20007",
+    "type": "main",
+    "parent": null,
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20007JSX01",
+    "name": "心外膜永久起搏器植入费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 309,
+    "note": "心外膜临时起搏器植入按205元/次加收。",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT20007JSX01",
+    "type": "surcharge",
+    "parent": "HKT20007",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": 53,
+    "code": "HKT20008",
+    "name": "临时起搏器安装费",
+    "service": "通过介入方式安装并运行临时起搏器。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、介入方式放置电极导线，连接临时起搏器、测试参数等手术步骤所需的人力资源和基本物资消耗。",
+    "unit": "次",
+    "price": 900,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20008",
+    "type": "main",
+    "parent": null,
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20008JSX01",
+    "name": "临时起搏器安装费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 270,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT20008JSX01",
+    "type": "surcharge",
+    "parent": "HKT20008",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": 54,
+    "code": "HKT20009",
+    "name": "临时起搏器取出费",
+    "service": "停止并撤除临时起搏器。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒铺巾、停止起搏、完全移除电极导线、闭合通路等手术步骤所需的人力资源和基本物资消耗。",
+    "unit": "次",
+    "price": 100,
+    "note": "导线未完全移除的不计价收费。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT20009",
+    "type": "main",
+    "parent": null,
+    "category": "起搏器相关"
+  },
+  {
+    "seq": null,
+    "code": "HKT20009JSX01",
+    "name": "临时起搏器取出费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 30,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT20009JSX01",
+    "type": "surcharge",
+    "parent": "HKT20009",
+    "category": "起搏器相关"
+  },
+  {
+    "seq": 55,
+    "code": "FKA10018",
+    "name": "临时起搏器运行监测费",
+    "service": "对临时起搏器参数的调整，持续提供临时性心脏起搏。",
+    "composition": "所定价格涵盖临时起搏器参数、位置调整，功能状态的评估等步骤所需的人力资源和基本物资消耗。",
+    "unit": "小时",
+    "price": 15,
+    "note": "监测时长在30分钟（含）以内，按0.5小时计收；超过30分钟不足60分钟，按1小时计收。超过1小时后，以1小时为一个计费周期，每周期30分钟（含）以内不计费，30分钟以上按1小时累计计收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10018",
+    "type": "main",
+    "parent": null,
+    "category": "起搏器相关"
+  },
+  {
+    "seq": 56,
+    "code": "HM941302",
+    "name": "体外循环转流费",
+    "service": "通过设备在手术中建立替代循环的体外系统，维持血液循环。",
+    "composition": "所定价格涵盖患者评估、切开、穿刺、插管、管路连接、预充、转流、调试、控制、监测、撤除等步骤所需的人力资源、设备运转成本和基本物质资源消耗。",
+    "unit": "小时",
+    "price": 1800,
+    "note": "1.本项目中的“微创体外循环转流”指：因手术需要开展的负压辅助静脉引流技术。2.30分钟及以内按0.5小时计收，30分钟（不含）-60分钟按1小时计收。第3小时起按10%计收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HM941302",
+    "type": "main",
+    "parent": null,
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": null,
+    "code": "HM941302JSX01",
+    "name": "体外循环转流费-微创体外循环转流（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "小时",
+    "price": 1000,
+    "note": "30分钟及以内按0.5小时计收，30分钟（不含）-60分钟按1小时计收。第3小时起按10%计收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HM941302JSX01",
+    "type": "surcharge",
+    "parent": "HM941302",
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": null,
+    "code": "HM941302JSX11",
+    "name": "体外循环转流费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "小时",
+    "price": 540,
+    "note": "30分钟及以内按0.5小时计收，30分钟（不含）-60分钟按1小时计收。第3小时起按10%计收。",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HM941302JSX11",
+    "type": "surcharge",
+    "parent": "HM941302",
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": 57,
+    "code": "HM941702",
+    "name": "备体外循环费",
+    "service": "在具有风险的非体外循环手术期间，备齐紧急体外循环所需用品，做好启动体外循环的准备。",
+    "composition": "所定价格涵盖设备准备、管路连接、预充、调试等步骤所需的人力资源、设备运转成本和基本物质资源消耗。",
+    "unit": "次",
+    "price": 1300,
+    "note": "不可与“体外循环转流费”在同台手术同时收取。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HM941702",
+    "type": "main",
+    "parent": null,
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": null,
+    "code": "HM941702JSX01",
+    "name": "备体外循环费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 390,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HM941702JSX01",
+    "type": "surcharge",
+    "parent": "HM941702",
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": 58,
+    "code": "HM962902",
+    "name": "体外人工膜肺安装费",
+    "service": "通过安装人工体外膜肺，替代或辅助肺循环，实现气体交换。",
+    "composition": "所定价格涵盖患者评估、切开、穿刺、插管、预充、血泵及膜肺连接、启动、调试、控制等步骤所需的人力资源、设备运转成本和基本物质资源消耗。",
+    "unit": "次",
+    "price": 2500,
+    "note": "本项目中的“体外循环辅助装置”指：通过各种原理进行短期心室循环的装置。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HM962902",
+    "type": "main",
+    "parent": null,
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": null,
+    "code": "HM962902JSX01",
+    "name": "体外人工膜肺安装费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 750,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HM962902JSX01",
+    "type": "surcharge",
+    "parent": "HM962902",
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": null,
+    "code": "HM962902KZX01",
+    "name": "体外人工膜肺安装费-体外循环辅助装置安装（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2500,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HM962902KZX01",
+    "type": "extension",
+    "parent": "HM962902",
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": 59,
+    "code": "HM964302",
+    "name": "体外人工膜肺撤除费",
+    "service": "撤除体外膜肺。",
+    "composition": "所定价格涵盖患者评估、减流、停机、撤除等步骤所需的人力资源、设备运转成本和基本物质资源消耗。",
+    "unit": "次",
+    "price": 2500,
+    "note": "本项目中的“体外循环辅助装置”指：通过各种原理进行短期心室循环的装置。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HM964302",
+    "type": "main",
+    "parent": null,
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": null,
+    "code": "HM964302JSX01",
+    "name": "体外人工膜肺撤除费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 750,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HM964302JSX01",
+    "type": "surcharge",
+    "parent": "HM964302",
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": null,
+    "code": "HM964302KZX01",
+    "name": "体外人工膜肺撤除费-体外循环辅助装置撤除（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2500,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HM964302KZX01",
+    "type": "extension",
+    "parent": "HM964302",
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": 60,
+    "code": "FKA10019",
+    "name": "体外人工膜肺运行监测费",
+    "service": "在体外人工膜肺运行过程中进行人工膜肺设备运行监测。",
+    "composition": "所定价格涵盖观察、调试、监测等步骤所需的人力资源、设备运转成本和基本物质资源消耗。不含患者基础生命体征监测。",
+    "unit": "小时",
+    "price": 150,
+    "note": "1.本项目中的“体外循环辅助装置”指：通过各种原理进行短期心室循环的装置。\n2.心室辅助循环运行监测按15元/小时计收。\n3.监测时长在30分钟（含）以内，按0.5小时计收；超过30分钟不足60分钟，按1小时计收。超过1小时后，以1小时为一个计费周期，每周期30分钟（含）以内不计费，30分钟以上按1小时累计计收。",
+    "insurance": "甲类（一个住院周期限支付14天）",
+    "workInsurance": "甲类（一个住院周期限支付14天）",
+    "id": "FKA10019",
+    "type": "main",
+    "parent": null,
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": null,
+    "code": "FKA10019KZX01",
+    "name": "体外人工膜肺运行监测费-体外循环辅助装置运行监测（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "小时",
+    "price": 150,
+    "note": "监测时长在30分钟（含）以内，按0.5小时计收；超过30分钟不足60分钟，按1小时计收。超过1小时后，以1小时为一个计费周期，每周期30分钟（含）以内不计费，30分钟以上按1小时累计计收。",
+    "insurance": "甲类（一个住院周期限支付14天）",
+    "workInsurance": "甲类（一个住院周期限支付14天）",
+    "id": "FKA10019KZX01",
+    "type": "extension",
+    "parent": "FKA10019",
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": 61,
+    "code": "HM963303",
+    "name": "体外人工膜肺置换费",
+    "service": "通过对膜肺、血泵等组件进行更换。",
+    "composition": "所定价格涵盖降低血泵流量、暂停辅助、置换组件、连接、启动、调试等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 1500,
+    "note": "本项目中的“体外循环辅助装置”指：通过各种原理进行短期心室循环的装置。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HM963303",
+    "type": "main",
+    "parent": null,
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": null,
+    "code": "HM963303JSX01",
+    "name": "体外人工膜肺置换费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 450,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HM963303JSX01",
+    "type": "surcharge",
+    "parent": "HM963303",
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": null,
+    "code": "HM963303KZX01",
+    "name": "体外人工膜肺置换费-体外循环辅助装置置换（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1500,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HM963303KZX01",
+    "type": "extension",
+    "parent": "HM963303",
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": 62,
+    "code": "HKH10001",
+    "name": "心室辅助装置植入费",
+    "service": "通过手术植入心室辅助装置，进行过渡性或长期机械循环支持。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、血泵植入、人工血管吻合、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 16000,
+    "note": "本项目指开胸植入式。微创方式按11200元/次计收。介入方式按4800元/次计收。",
+    "insurance": "甲类（限经卫生行政管理部门医疗技术备案的定点医疗机构）",
+    "workInsurance": "甲类（限经卫生行政管理部门医疗技术备案的定点医疗机构）",
+    "id": "HKH10001",
+    "type": "main",
+    "parent": null,
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": null,
+    "code": "HKH10001JSX01",
+    "name": "心室辅助装置植入费-再次手术（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 4800,
+    "note": "本项目指开胸植入式再次手术。微创方式再次手术按3360元/次加收。介入方式再次手术按1440元/次加收。",
+    "insurance": "甲类（限经卫生行政管理部门医疗技术备案的定点医疗机构）",
+    "workInsurance": "甲类（限经卫生行政管理部门医疗技术备案的定点医疗机构）",
+    "id": "HKH10001JSX01",
+    "type": "surcharge",
+    "parent": "HKH10001",
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": null,
+    "code": "HKH10001JSX11",
+    "name": "心室辅助装置植入费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 4800,
+    "note": "本项目指开胸植入式儿童加收。微创方式按3360元/次加收。介入方式按1440元/次加收。",
+    "insurance": "甲类（限经卫生行政管理部门医疗技术备案的定点医疗机构）",
+    "workInsurance": "丙类",
+    "id": "HKH10001JSX11",
+    "type": "surcharge",
+    "parent": "HKH10001",
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": 63,
+    "code": "HKH10002",
+    "name": "心室辅助装置取出费",
+    "service": "通过手术取出心室辅助装置。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、停止并撤除设备、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 8000,
+    "note": "1.心室辅助装置置换按“心室辅助装置植入费”及“心室辅助装置取出费”收取。\n2.本项目指开胸植入式心室辅助装置取出。微创方式按5600元/次计收。介入方式按2400元/次计收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKH10002",
+    "type": "main",
+    "parent": null,
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": null,
+    "code": "HKH10002JSX01",
+    "name": "心室辅助装置取出费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2400,
+    "note": "本项目指开胸植入式心室辅助装置取出儿童加收。微创方式按1680元/次加收。介入方式按720元/次加收。",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKH10002JSX01",
+    "type": "surcharge",
+    "parent": "HKH10002",
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": 64,
+    "code": "FKA10020",
+    "name": "术中血管桥流量测定费",
+    "service": "通过测量手术中桥血管的血流量，评估血管堵塞程度。",
+    "composition": "所定价格涵盖探头置入、持续监测、撤除等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 2300,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "FKA10020",
+    "type": "main",
+    "parent": null,
+    "category": "体外循环与生命支持"
+  },
+  {
+    "seq": 65,
+    "code": "HKU20001",
+    "name": "冠状动脉旁路移植费",
+    "service": "通过人工血管或生物血管，连接狭窄冠状动脉的远端和主动脉。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、吻合血管、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 15000,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKU20001",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKU20001JSX01",
+    "name": "冠状动脉旁路移植费-微创手术（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 4500,
+    "note": "腔镜入路按1000元/次加收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKU20001JSX01",
+    "type": "surcharge",
+    "parent": "HKU20001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 65,
+    "code": "HKU20001JSX11",
+    "name": "冠状动脉旁路移植费-再次手术（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 4500,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKU20001JSX11",
+    "type": "surcharge",
+    "parent": "HKU20001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKU20001JSX21",
+    "name": "冠状动脉旁路移植费-每使用一支动脉桥（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "支",
+    "price": 4500,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKU20001JSX21",
+    "type": "surcharge",
+    "parent": "HKU20001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKU20001JSX31",
+    "name": "冠状动脉旁路移植费-冠状动脉内膜剥脱（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 4500,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKU20001JSX31",
+    "type": "surcharge",
+    "parent": "HKU20001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKU20001JSX41",
+    "name": "冠状动脉旁路移植费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 4500,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKU20001JSX41",
+    "type": "surcharge",
+    "parent": "HKU20001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 66,
+    "code": "HKU20002",
+    "name": "腔静脉右心房搭桥费",
+    "service": "通过手术建立上腔静脉/下腔静脉与右心房之间的血流通路。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、吻合血管、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 5561,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKU20002",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKU20002JSX01",
+    "name": "腔静脉右心房搭桥费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1668,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKU20002JSX01",
+    "type": "surcharge",
+    "parent": "HKU20002",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 67,
+    "code": "HKU20003",
+    "name": "冠状动脉肌桥松解费",
+    "service": "通过切除部分心肌组织，减少对冠状动脉的压迫。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 6640,
+    "note": "不与“冠状动脉旁路移植费”同时收取。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKU20003",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKU20003JSX01",
+    "name": "冠状动脉肌桥松解费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1992,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKU20003JSX01",
+    "type": "surcharge",
+    "parent": "HKU20003",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 68,
+    "code": "HKH20001",
+    "name": "室壁瘤手术费",
+    "service": "通过各种手术方式修复室壁瘤体。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、折叠或切除室壁瘤、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4313,
+    "note": "单独行室间隔穿孔修补按6901元/次计收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKH20001",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKH20001JSX01",
+    "name": "室壁瘤手术费-室间隔穿孔修补（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2588,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKH20001JSX01",
+    "type": "surcharge",
+    "parent": "HKH20001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKH20001JSX11",
+    "name": "室壁瘤手术费-左室成形（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1294,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKH20001JSX11",
+    "type": "surcharge",
+    "parent": "HKH20001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKH20001JSX21",
+    "name": "室壁瘤手术费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1294,
+    "note": "单独行室间隔穿孔修补儿童加收同此收费。",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKH20001JSX21",
+    "type": "surcharge",
+    "parent": "HKH20001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 69,
+    "code": "HKB10001",
+    "name": "心包剥脱费",
+    "service": "通过手术对缩窄性心包炎进行心包剥脱。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、剥离心包、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4461,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKB10001",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKB10001JSX01",
+    "name": "心包剥脱费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1338,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKB10001JSX01",
+    "type": "surcharge",
+    "parent": "HKB10001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 70,
+    "code": "HKF10001",
+    "name": "心脏血栓清除费",
+    "service": "通过手术对心房/心室血栓进行清除治疗。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、清除血栓、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 2035,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKF10001",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKF10001JSX01",
+    "name": "心脏血栓清除费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 611,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKF10001JSX01",
+    "type": "surcharge",
+    "parent": "HKF10001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 71,
+    "code": "HKB10002",
+    "name": "心包开窗引流费",
+    "service": "通过手术对心包进行开窗及引流。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、引出心包腔内积液、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。不含心包穿刺。",
+    "unit": "次",
+    "price": 793,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKB10002",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKB10002JSX01",
+    "name": "心包开窗引流费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 238,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKB10002JSX01",
+    "type": "surcharge",
+    "parent": "HKB10002",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 72,
+    "code": "HKB10003",
+    "name": "心包肿瘤切除费",
+    "service": "通过手术对心包的肿瘤进行切除。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、切除、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 2070,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKB10003",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKB10003JSX01",
+    "name": "心包肿瘤切除费-恶性肿瘤（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1035,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKB10003JSX01",
+    "type": "surcharge",
+    "parent": "HKB10003",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKB10003JSX11",
+    "name": "心包肿瘤切除费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 621,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKB10003JSX11",
+    "type": "surcharge",
+    "parent": "HKB10003",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 73,
+    "code": "HKH20002",
+    "name": "心脏肿瘤切除费",
+    "service": "通过手术对心脏的肿瘤进行切除。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、切除、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 3642,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKH20002",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKH20002JSX01",
+    "name": "心脏肿瘤切除费-恶性肿瘤（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1821,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKH20002JSX01",
+    "type": "surcharge",
+    "parent": "HKH20002",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKH20002JSX11",
+    "name": "心脏肿瘤切除费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1093,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKH20002JSX11",
+    "type": "surcharge",
+    "parent": "HKH20002",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 74,
+    "code": "HKA65001",
+    "name": "心内异物取出费",
+    "service": "通过手术取出心脏内的异物或植入物。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、取出、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 3000,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKA65001",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKA65001JSX01",
+    "name": "心内异物取出费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 900,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKA65001JSX01",
+    "type": "surcharge",
+    "parent": "HKA65001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 75,
+    "code": "HKA83001",
+    "name": "心脏破损修补费",
+    "service": "通过手术对破损心脏进行修补。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、修补、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4251,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKA83001",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKA83001JSX01",
+    "name": "心脏破损修补费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1275,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKA83001JSX01",
+    "type": "surcharge",
+    "parent": "HKA83001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 76,
+    "code": "HKA30001",
+    "name": "开胸心脏挤压费",
+    "service": "通过手术对心脏进行挤压。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、直视心脏按压、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 515,
+    "note": "不与体外循环各类手术费同时收费。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKA30001",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKA30001JSX01",
+    "name": "开胸心脏挤压费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 155,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKA30001JSX01",
+    "type": "surcharge",
+    "parent": "HKA30001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 77,
+    "code": "HKM10001",
+    "name": "室间隔部分心肌切除费",
+    "service": "通过手术对原发性或继发性肥厚室间隔进行切除。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、切除、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 7500,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKM10001",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKM10001JSX01",
+    "name": "室间隔部分心肌切除费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2250,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKM10001JSX01",
+    "type": "surcharge",
+    "parent": "HKM10001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 78,
+    "code": "HKA20001",
+    "name": "心耳闭合费",
+    "service": "通过手术对左心耳进行闭合。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、心内缝合或心耳闭合系统等方式闭合左心耳、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 3285,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKA20001",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKA20001JSX01",
+    "name": "心耳闭合费-微创手术（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 986,
+    "note": "腔镜入路按1000元/次加收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKA20001JSX01",
+    "type": "surcharge",
+    "parent": "HKA20001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKA20001JSX11",
+    "name": "心耳闭合费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 986,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKA20001JSX11",
+    "type": "surcharge",
+    "parent": "HKA20001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 79,
+    "code": "HKT30001",
+    "name": "心脏直视消融费",
+    "service": "通过手术的方式消融心律失常病灶。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、消融治疗、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 6406,
+    "note": "不与“心耳闭合费”同时收取。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT30001",
+    "type": "main",
+    "parent": null,
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": null,
+    "code": "HKT30001JSX01",
+    "name": "心脏直视消融费-微创手术（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1922,
+    "note": "腔镜入路按1000元/次加收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKT30001JSX01",
+    "type": "surcharge",
+    "parent": "HKT30001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 79,
+    "code": "HKT30001JSX11",
+    "name": "心脏直视消融费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1922,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKT30001JSX11",
+    "type": "surcharge",
+    "parent": "HKT30001",
+    "category": "心脏外科手术"
+  },
+  {
+    "seq": 80,
+    "code": "HKY00001",
+    "name": "法洛四联症矫治费",
+    "service": "通过手术对法洛四联症患者进行治疗。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、室间隔缺损修补、右心室流出道疏通、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 6409,
+    "note": "不与“右室流出道疏通费”及“肺动脉成形费”同时收取。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKY00001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKY00001JSX01",
+    "name": "法洛四联症矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1923,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKY00001JSX01",
+    "type": "surcharge",
+    "parent": "HKY00001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 81,
+    "code": "HKL10002",
+    "name": "房间隔缺损修补费",
+    "service": "通过手术对缺损房间隔进行修补。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、修补、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 5308,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKL10002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKL10002JSX01",
+    "name": "房间隔缺损修补费-微创手术（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1592,
+    "note": "腔镜入路按1000元/次加收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKL10002JSX01",
+    "type": "surcharge",
+    "parent": "HKL10002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKL10002JSX11",
+    "name": "房间隔缺损修补费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1592,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKL10002JSX11",
+    "type": "surcharge",
+    "parent": "HKL10002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 82,
+    "code": "HKL10003",
+    "name": "房间隔造口/房间隔缺损扩大费",
+    "service": "通过手术建立或扩大左心房与右心房之间的通道。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、房间隔造口或房间隔缺损扩大、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 5308,
+    "note": "室间隔造口/室间隔缺损扩大同此收费。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKL10003",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKL10003JSX01",
+    "name": "房间隔造口/房间隔缺损扩大费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1592,
+    "note": "室间隔造口/室间隔缺损扩大儿童加收同此收费。",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKL10003JSX01",
+    "type": "surcharge",
+    "parent": "HKL10003",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 83,
+    "code": "HKM10002",
+    "name": "室间隔缺损修补费",
+    "service": "通过手术对缺损室间隔进行修补。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、修补、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 6900,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKM10002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKM10002JSX01",
+    "name": "室间隔缺损修补费-微创手术（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2070,
+    "note": "腔镜入路按1000元/次加收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKM10002JSX01",
+    "type": "surcharge",
+    "parent": "HKM10002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKM10002JSX11",
+    "name": "室间隔缺损修补费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2070,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKM10002JSX11",
+    "type": "surcharge",
+    "parent": "HKM10002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 84,
+    "code": "HKY00002",
+    "name": "部分型心内膜垫缺损矫治费",
+    "service": "通过手术对部分缺损的心内膜垫进行修补。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、修补、处理瓣膜裂、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 5718,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKY00002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 84,
+    "code": "HKY00002JSX01",
+    "name": "部分型心内膜垫缺损矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1715,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKY00002JSX01",
+    "type": "surcharge",
+    "parent": "HKY00002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKY00002KZX01",
+    "name": "部分型心内膜垫缺损矫治费-过渡性心内膜垫缺损矫治（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 5718,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKY00002KZX01",
+    "type": "extension",
+    "parent": "HKY00002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 85,
+    "code": "HKY00003",
+    "name": "完全型心内膜垫缺损矫治费",
+    "service": "通过手术对完全缺损的心内膜垫进行修补。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、修补、处理房室畸形、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 7433,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKY00003",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKY00003JSX01",
+    "name": "完全型心内膜垫缺损矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2230,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKY00003JSX01",
+    "type": "surcharge",
+    "parent": "HKY00003",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 86,
+    "code": "HL950003",
+    "name": "动脉导管闭合费",
+    "service": "通过手术闭合动脉导管开口。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、闭合、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 2230,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HL950003",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HL950003JSX01",
+    "name": "动脉导管闭合费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 669,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HL950003JSX01",
+    "type": "surcharge",
+    "parent": "HL950003",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 87,
+    "code": "HKY00004",
+    "name": "左心发育不良综合征分期手术费",
+    "service": "通过手术对存在左心发育不良综合征的患者进行分期手术。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、重建左心流出通道、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 14465,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKY00004",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKY00004JSX01",
+    "name": "左心发育不良综合征分期手术费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 4340,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKY00004JSX01",
+    "type": "surcharge",
+    "parent": "HKY00004",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 88,
+    "code": "HKY00005",
+    "name": "左心发育不良综合征双心室修复费",
+    "service": "通过手术对存在左心发育不良综合征的患者进行双侧心室修复。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、二尖瓣成形、主动脉瓣成形、主动脉成形、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 13150,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKY00005",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKY00005JSX01",
+    "name": "左心发育不良综合征双心室修复费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 3945,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKY00005JSX01",
+    "type": "surcharge",
+    "parent": "HKY00005",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 89,
+    "code": "HKK10001",
+    "name": "右室流出道疏通费",
+    "service": "通过手术对右心室流出道梗阻进行疏通。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、疏通、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4288,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKK10001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKK10001JSX01",
+    "name": "右室流出道疏通费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1286,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKK10001JSX01",
+    "type": "surcharge",
+    "parent": "HKK10001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKK10001KZX01",
+    "name": "右室流出道疏通费-右室双腔心矫治术（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 4288,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKK10001KZX01",
+    "type": "extension",
+    "parent": "HKK10001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 90,
+    "code": "HKK10002",
+    "name": "右心室双出口矫治费",
+    "service": "通过手术对存在双出口畸形的右心室进行治疗。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、建立内隧道、修补、主动脉隔至左室、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 9148,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKK10002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKK10002JSX01",
+    "name": "右心室双出口矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2744,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKK10002JSX01",
+    "type": "surcharge",
+    "parent": "HKK10002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 91,
+    "code": "HKE10001",
+    "name": "心房调转费",
+    "service": "通过手术对大动脉转位畸形进行矫正。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、自体或异体组织构建调转通道、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 6289,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKE10001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKE10001JSX01",
+    "name": "心房调转费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1887,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKE10001JSX01",
+    "type": "surcharge",
+    "parent": "HKE10001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 92,
+    "code": "HKE10002",
+    "name": "三房心矫治费",
+    "service": "通过手术对三房心畸形进行矫正。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、切除、修补、主动脉成形、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 3488,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKE10002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKE10002JSX01",
+    "name": "三房心矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1046,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKE10002JSX01",
+    "type": "surcharge",
+    "parent": "HKE10002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 93,
+    "code": "HKR10002",
+    "name": "主动脉瓣成形费",
+    "service": "通过手术对主动脉瓣瓣膜进行修补。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、成形、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 11000,
+    "note": "再次手术加收不超过30%。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKR10002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKR10002JSX01",
+    "name": "主动脉瓣成形费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 3300,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKR10002JSX01",
+    "type": "surcharge",
+    "parent": "HKR10002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 94,
+    "code": "HKQ10002",
+    "name": "二尖瓣成形费",
+    "service": "通过手术对二尖瓣瓣膜进行修补。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、成形、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4606,
+    "note": "1.指成形二尖瓣交界、二尖瓣瓣环、二尖瓣瓣叶、二尖瓣瓣下四个部位中的一个，每多成形一个部位加收不超过70%。\n2.再次手术加收不超过30%。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKQ10002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKQ10002JSX01",
+    "name": "二尖瓣成形费-微创手术（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1382,
+    "note": "腔镜入路按1000元/次加收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKQ10002JSX01",
+    "type": "surcharge",
+    "parent": "HKQ10002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKQ10002JSX11",
+    "name": "二尖瓣成形费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1382,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKQ10002JSX11",
+    "type": "surcharge",
+    "parent": "HKQ10002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 95,
+    "code": "HKP10001",
+    "name": "三尖瓣成形费",
+    "service": "通过手术对三尖瓣瓣膜进行修补。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、成形、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 3201,
+    "note": "1.指成形三尖瓣瓣环、三尖瓣瓣叶、三尖瓣瓣下三个部位中的一个，每多成形一个部位加收不超过70%。\n2.再次手术加收不超过30%。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKP10001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKP10001JSX01",
+    "name": "三尖瓣成形费-微创手术（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 960,
+    "note": "腔镜入路按1000元/次加收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKP10001JSX01",
+    "type": "surcharge",
+    "parent": "HKP10001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKP10001JSX11",
+    "name": "三尖瓣成形费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 960,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKP10001JSX11",
+    "type": "surcharge",
+    "parent": "HKP10001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 96,
+    "code": "HKS10001",
+    "name": "肺动脉瓣成形费",
+    "service": "通过手术对肺动脉瓣瓣膜进行修补。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、成形、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4974,
+    "note": "再次手术加收不超过30%。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKS10001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKS10001JSX01",
+    "name": "肺动脉瓣成形费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1492,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKS10001JSX01",
+    "type": "surcharge",
+    "parent": "HKS10001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 97,
+    "code": "HKR20002",
+    "name": "主动脉瓣置换费",
+    "service": "通过手术对主动脉瓣瓣膜进行替换。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、置换、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 7009,
+    "note": "再次手术加收不超过30%。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKR20002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKR20002JSX01",
+    "name": "主动脉瓣置换费-微创手术（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2103,
+    "note": "腔镜入路按1000元/次加收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKR20002JSX01",
+    "type": "surcharge",
+    "parent": "HKR20002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKR20002JSX11",
+    "name": "主动脉瓣置换费-根部加宽（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 4205,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKR20002JSX11",
+    "type": "surcharge",
+    "parent": "HKR20002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKR20002JSX21",
+    "name": "主动脉瓣置换费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2103,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKR20002JSX21",
+    "type": "surcharge",
+    "parent": "HKR20002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 98,
+    "code": "HKJ10001",
+    "name": "左室流出道扩大费",
+    "service": "通过手术对主动脉瓣瓣膜进行替换，同时通过补片扩大瓣环和流出道。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、置换、补片扩大瓣环和流出道、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 7454,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKJ10001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKJ10001JSX01",
+    "name": "左室流出道扩大费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2236,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKJ10001JSX01",
+    "type": "surcharge",
+    "parent": "HKJ10001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 99,
+    "code": "HKQ20002",
+    "name": "二尖瓣置换费",
+    "service": "通过手术对二尖瓣瓣膜进行替换。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、置换、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 7009,
+    "note": "再次手术加收不超过30%。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKQ20002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKQ20002JSX01",
+    "name": "二尖瓣置换费-微创手术（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2103,
+    "note": "腔镜入路按1000元/次加收。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKQ20002JSX01",
+    "type": "surcharge",
+    "parent": "HKQ20002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKQ20002JSX11",
+    "name": "二尖瓣置换费-瓣环加宽/重建（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2103,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKQ20002JSX11",
+    "type": "surcharge",
+    "parent": "HKQ20002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKQ20002JSX21",
+    "name": "二尖瓣置换费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2103,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKQ20002JSX21",
+    "type": "surcharge",
+    "parent": "HKQ20002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 100,
+    "code": "HKP20001",
+    "name": "三尖瓣置换费",
+    "service": "通过手术对三尖瓣瓣膜进行替换。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、置换、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 5500,
+    "note": "再次手术加收不超过30%。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKP20001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKP20001JSX01",
+    "name": "三尖瓣置换费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1650,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKP20001JSX01",
+    "type": "surcharge",
+    "parent": "HKP20001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 101,
+    "code": "HKS20001",
+    "name": "肺动脉瓣置换费",
+    "service": "通过手术对肺动脉瓣瓣膜进行替换。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、置换、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 5500,
+    "note": "再次手术加收不超过30%。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKS20001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKS20001JSX01",
+    "name": "肺动脉瓣置换费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1650,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKS20001JSX01",
+    "type": "surcharge",
+    "parent": "HKS20001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 102,
+    "code": "HKU20004",
+    "name": "冠状动脉瘘修补费",
+    "service": "通过手术对冠状动脉瘘进行修补。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、切断或缝合冠状动脉、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 3978,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKU20004",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKU20004JSX01",
+    "name": "冠状动脉瘘修补费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1193,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKU20004JSX01",
+    "type": "surcharge",
+    "parent": "HKU20004",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 103,
+    "code": "HKU20005",
+    "name": "冠脉异常起源矫治费",
+    "service": "通过手术治疗冠状动脉起源异常。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、切除、吻合，修补、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 5889,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKU20005",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKU20005JSX01",
+    "name": "冠脉异常起源矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1767,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKU20005JSX01",
+    "type": "surcharge",
+    "parent": "HKU20005",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 104,
+    "code": "HLB90001",
+    "name": "主动脉缩窄矫治费",
+    "service": "通过手术对主动脉缩窄进行矫治。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、吻合、补片成形或人工血管置换，缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4786,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLB90001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLB90001JSX01",
+    "name": "主动脉缩窄矫治费-主动脉弓中断矫治（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1436,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLB90001JSX01",
+    "type": "surcharge",
+    "parent": "HLB90001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLB90001JSX11",
+    "name": "主动脉缩窄矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1436,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLB90001JSX11",
+    "type": "surcharge",
+    "parent": "HLB90001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 105,
+    "code": "HLD80001",
+    "name": "主动脉弓成形费",
+    "service": "通过手术修复或重建主动脉弓。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、成形、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 9182,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLD80001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLD80001JSX01",
+    "name": "主动脉弓成形费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2755,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLD80001JSX01",
+    "type": "surcharge",
+    "parent": "HLD80001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 106,
+    "code": "HLD60001",
+    "name": "主动脉弓置换费",
+    "service": "通过手术对主动脉部分弓进行替换。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、人工血管和/或支架血管替换主动脉弓、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 10100,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLD60001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLD60001JSX01",
+    "name": "主动脉弓置换费-次全弓、全弓置换（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 6060,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLD60001JSX01",
+    "type": "surcharge",
+    "parent": "HLD60001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLD60001JSX11",
+    "name": "主动脉弓置换费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 3030,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLD60001JSX11",
+    "type": "surcharge",
+    "parent": "HLD60001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 107,
+    "code": "HLB90002",
+    "name": "主动脉血管环矫治费",
+    "service": "通过手术对主动脉血管环进行矫治。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、切除、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 9000,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLB90002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLB90002JSX01",
+    "name": "主动脉血管环矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2700,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLB90002JSX01",
+    "type": "surcharge",
+    "parent": "HLB90002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 108,
+    "code": "HLB60001",
+    "name": "主动脉根部替换费",
+    "service": "通过手术对主动脉根部进行替换。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、人工或生物瓣膜及血管替换主动脉根部、吻合、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 9000,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLB60001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 108,
+    "code": "HLB60001JSX01",
+    "name": "主动脉根部替换费-保留瓣膜手术（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2700,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLB60001JSX01",
+    "type": "surcharge",
+    "parent": "HLB60001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLB60001JSX11",
+    "name": "主动脉根部替换费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2700,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLB60001JSX11",
+    "type": "surcharge",
+    "parent": "HLB60001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 109,
+    "code": "HLC60001",
+    "name": "升主动脉替换费",
+    "service": "通过手术对升主动脉进行替换。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、替换、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 8182,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLC60001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLC60001JSX01",
+    "name": "升主动脉替换费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2455,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLC60001JSX01",
+    "type": "surcharge",
+    "parent": "HLC60001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLC60001KZX01",
+    "name": "升主动脉替换费-升主动脉成形（扩展）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 8182,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLC60001KZX01",
+    "type": "extension",
+    "parent": "HLC60001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 110,
+    "code": "HLB60002",
+    "name": "全胸腹主动脉置换费",
+    "service": "通过手术对胸腹主动脉进行替换。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、替换、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 19900,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLB60002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLB60002JSX01",
+    "name": "全胸腹主动脉置换费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 5970,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLB60002JSX01",
+    "type": "surcharge",
+    "parent": "HLB60002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 111,
+    "code": "HLB90003",
+    "name": "主动脉窦瘤破裂修补费",
+    "service": "通过手术对破裂的主动脉窦瘤进行修补。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、修补、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 5097,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLB90003",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLB90003JSX01",
+    "name": "主动脉窦瘤破裂修补费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1529,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLB90003JSX01",
+    "type": "surcharge",
+    "parent": "HLB90003",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 112,
+    "code": "HLD90001",
+    "name": "主肺动脉窗修补费",
+    "service": "通过手术对主肺动脉窗进行修补。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、修补、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 5220,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLD90001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLD90001JSX01",
+    "name": "主肺动脉窗修补费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1566,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLD90001JSX01",
+    "type": "surcharge",
+    "parent": "HLD90001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 113,
+    "code": "HKY00006",
+    "name": "自体肺动脉瓣替换主动脉瓣费",
+    "service": "通过手术将患者主动脉辦替换为自身的肺动脉辦。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、切除、吻合、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 12007,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKY00006",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKY00006JSX01",
+    "name": "自体肺动脉瓣替换主动脉瓣费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 3602,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKY00006JSX01",
+    "type": "surcharge",
+    "parent": "HKY00006",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 114,
+    "code": "HKY00007",
+    "name": "双动脉根部调转费",
+    "service": "通过手术对主动脉及肺动脉根部进行调转。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、主动脉瓣缝至肺动脉瓣、冠状动脉再植于主动脉根部、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 14294,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKY00007",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKY00007JSX01",
+    "name": "双动脉根部调转费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 4288,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKY00007JSX01",
+    "type": "surcharge",
+    "parent": "HKY00007",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 115,
+    "code": "HKY00008",
+    "name": "共同动脉干矫治费",
+    "service": "通过手术将主动脉与肺动脉分离。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、切下肺动脉、切开右心室、带瓣管道重建右心室和肺动脉连接、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 9148,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKY00008",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKY00008JSX01",
+    "name": "共同动脉干矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2744,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKY00008JSX01",
+    "type": "surcharge",
+    "parent": "HKY00008",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 116,
+    "code": "HLA80001",
+    "name": "肺动脉成形费",
+    "service": "通过手术对肺动脉进行成形。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、成形、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4977,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLA80001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLA80001JSX01",
+    "name": "肺动脉成形费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1493,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLA80001JSX01",
+    "type": "surcharge",
+    "parent": "HLA80001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 117,
+    "code": "HLA80002",
+    "name": "肺动脉环缩费",
+    "service": "通过手术在肺动脉主干或分支周围缝绕一条环带。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、环缩、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4779,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLA80002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLA80002JSX01",
+    "name": "肺动脉环缩费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1434,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLA80002JSX01",
+    "type": "surcharge",
+    "parent": "HLA80002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 118,
+    "code": "HL950004",
+    "name": "体肺动脉分流费",
+    "service": "通过手术建立分流通道，将体循环的血流引导至肺循环。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、直接连接或人工血管连接动脉、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 5220,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HL950004",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HL950004JSX01",
+    "name": "体肺动脉分流费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1566,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HL950004JSX01",
+    "type": "surcharge",
+    "parent": "HL950004",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 119,
+    "code": "HKY00009",
+    "name": "肺动脉闭锁矫治费",
+    "service": "通过手术对肺动脉闭锁进行矫治。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、建立隧道或带瓣管道连接、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 9963,
+    "note": "不与“肺动脉成形费”同时收取。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKY00009",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKY00009JSX01",
+    "name": "肺动脉闭锁矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 2989,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKY00009JSX01",
+    "type": "surcharge",
+    "parent": "HKY00009",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 120,
+    "code": "HLA80003",
+    "name": "肺动脉吊带矫治费",
+    "service": "通过手术对肺动脉吊带进行矫治。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、矫治、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 10292,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HLA80003",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HLA80003JSX01",
+    "name": "肺动脉吊带矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 3088,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HLA80003JSX01",
+    "type": "surcharge",
+    "parent": "HLA80003",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 121,
+    "code": "HKY00010",
+    "name": "体静脉肺动脉吻合费",
+    "service": "通过手术将体静脉与肺动脉进行吻合。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、切断、吻合、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 6289,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKY00010",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKY00010JSX01",
+    "name": "体静脉肺动脉吻合费-双侧吻合（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 943,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKY00010JSX01",
+    "type": "surcharge",
+    "parent": "HKY00010",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKY00010JSX02",
+    "name": "体静脉肺动脉吻合费-全腔吻合（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1887,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKY00010JSX02",
+    "type": "surcharge",
+    "parent": "HKY00010",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKY00010JSX11",
+    "name": "体静脉肺动脉吻合费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1887,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKY00010JSX11",
+    "type": "surcharge",
+    "parent": "HKY00010",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 122,
+    "code": "HL950005",
+    "name": "体肺侧枝血管闭合费",
+    "service": "通过手术对异常的体肺侧枝进行结扎。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、结扎、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 5220,
+    "note": "汇聚加收不超过100%。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HL950005",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HL950005JSX01",
+    "name": "体肺侧枝血管闭合费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1566,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HL950005JSX01",
+    "type": "surcharge",
+    "parent": "HL950005",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 123,
+    "code": "HMA90001",
+    "name": "部分型肺静脉畸形矫治费",
+    "service": "通过手术对部分型肺静脉畸形进行治疗。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、肺静脉连接至上腔静脉、修补房间隔缺损、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4106,
+    "note": "单纯房间隔补片修补按“房间隔缺损修补费”收取。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HMA90001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HMA90001JSX01",
+    "name": "部分型肺静脉畸形矫治费-上腔静脉-右心房连接重建（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1455,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HMA90001JSX01",
+    "type": "surcharge",
+    "parent": "HMA90001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HMA90001JSX11",
+    "name": "部分型肺静脉畸形矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1232,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HMA90001JSX11",
+    "type": "surcharge",
+    "parent": "HMA90001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 124,
+    "code": "HMA90002",
+    "name": "完全型肺静脉畸形矫治费",
+    "service": "通过手术对完全型肺静脉畸形进行治疗。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、肺静脉连接左心房、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 5500,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HMA90002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HMA90002JSX01",
+    "name": "完全型肺静脉畸形矫治费-无内膜接触缝合（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1650,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HMA90002JSX01",
+    "type": "surcharge",
+    "parent": "HMA90002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HMA90002JSX11",
+    "name": "完全型肺静脉畸形矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1650,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HMA90002JSX11",
+    "type": "surcharge",
+    "parent": "HMA90002",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 125,
+    "code": "HMA90003",
+    "name": "肺动静脉瘘修补费",
+    "service": "通过手术对肺动/静脉瘘进行修补。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、切断或缝合动脉/静脉瘘瘘孔、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 5500,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HMA90003",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HMA90003JSX01",
+    "name": "肺动静脉瘘修补费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1650,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HMA90003JSX01",
+    "type": "surcharge",
+    "parent": "HMA90003",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 126,
+    "code": "HMA90004",
+    "name": "肺静脉狭窄矫治费",
+    "service": "通过手术对肺静脉狭窄进行矫治。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、矫治、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4654,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HMA90004",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HMA90004JSX01",
+    "name": "肺静脉狭窄矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1396,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HMA90004JSX01",
+    "type": "surcharge",
+    "parent": "HMA90004",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 127,
+    "code": "HKP30001",
+    "name": "三尖瓣下移畸形矫治费",
+    "service": "通过手术对三尖瓣下移畸形进行矫正。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、切除、重建、缝合、处理用物，必要时补片修补等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 6500,
+    "note": "不与“三尖瓣成形费”同时收取。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKP30001",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKP30001JSX01",
+    "name": "三尖瓣下移畸形矫治费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1950,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKP30001JSX01",
+    "type": "surcharge",
+    "parent": "HKP30001",
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": 128,
+    "code": "HKA83002",
+    "name": "瓣周漏修补费",
+    "service": "通过手术对人工瓣膜瓣周漏进行封闭或缩减。",
+    "composition": "所定价格涵盖手术计划、术区准备、消毒、切开、缝合或堵闭瓣周漏、缝合、处理用物等步骤所需的人力资源和基本物质资源消耗。",
+    "unit": "次",
+    "price": 4688,
+    "note": "再次手术加收不超过30%。",
+    "insurance": "甲类",
+    "workInsurance": "甲类",
+    "id": "HKA83002",
+    "type": "main",
+    "parent": null,
+    "category": "先心病与大血管外科"
+  },
+  {
+    "seq": null,
+    "code": "HKA83002JSX01",
+    "name": "瓣周漏修补费-儿童（加收）",
+    "service": "",
+    "composition": "",
+    "unit": "次",
+    "price": 1406,
+    "note": "",
+    "insurance": "甲类",
+    "workInsurance": "丙类",
+    "id": "HKA83002JSX01",
+    "type": "surcharge",
+    "parent": "HKA83002",
+    "category": "先心病与大血管外科"
+  }
+];
+
+</script>
+  <script>
+/* 心血管系统医疗服务价格 - 特殊计费规则
+ * 依据：正式文件-1219执行-心血管系统_430-485.md 中的「计价说明」
+ * 所有规则均可在界面中查看依据，计算结果为辅助参考，最终以医院收费系统为准。
+ */
+window.PRICE_RULES = {
+  // 替代计价方式：同一项目在不同术式/场景下的价格
+  modes: {
+    FKA10001: [
+      { id: 'ecg', label: '无创心电监测', price: 10 },
+      { id: 'spo2', label: '无创指脉血氧饱和度监测', price: 2 },
+      { id: 'nbp', label: '无创血压监测', price: 2 }
+    ],
+    FKA10010: [
+      { id: 'four', label: '同时检查四肢', price: 80 },
+      { id: 'part', label: '仅检查部分肢体（20元/肢体）', price: 20 }
+    ],
+    FKA10012: [
+      { id: 'invasive', label: '有创血流动力学监测', price: 50 },
+      { id: 'noninvasive', label: '无创血流动力学监测', price: 25 }
+    ],
+    EACKU002: [
+      { id: 'coronary', label: '冠状动脉造影', price: 2000 },
+      { id: 'lv', label: '单独左心室造影', price: 1000 },
+      { id: 'rv', label: '右心室造影', price: 1000 },
+      { id: 'la', label: '左心房造影', price: 1000 },
+      { id: 'ra', label: '右心房造影', price: 1000 }
+    ],
+    HKU10003: [
+      { id: 'reverse', label: '逆向再通', price: 5000, cap: 10000 },
+      { id: 'forward', label: '正向再通', price: 2500, cap: 5000 }
+    ],
+    HKU10003JSX01: [
+      { id: 'reverse', label: '逆向再通（儿童加收）', price: 1500, cap: 3000 },
+      { id: 'forward', label: '正向再通（儿童加收）', price: 750, cap: 1500 }
+    ],
+    HKU10004: [
+      { id: 'debulk', label: '腔内减容', price: 3000, cap: 6000 },
+      { id: 'thrombus', label: '仅行血栓抽吸', price: 900, cap: 1800 }
+    ],
+    HKU10004JSX01: [
+      { id: 'debulk', label: '腔内减容（儿童加收）', price: 900, cap: 1800 },
+      { id: 'thrombus', label: '仅行血栓抽吸（儿童加收）', price: 270, cap: 540 }
+    ],
+    HL950001: [
+      { id: 'normal', label: '常规封堵', price: 3000 },
+      { id: 'laa', label: '左心耳封堵', price: 3300 }
+    ],
+    HKT20007: [
+      { id: 'permanent', label: '心外膜永久起搏器植入', price: 1029 },
+      { id: 'temporary', label: '心外膜临时起搏器植入', price: 686 }
+    ],
+    HKT20007JSX01: [
+      { id: 'permanent', label: '永久起搏器（儿童加收）', price: 309 },
+      { id: 'temporary', label: '临时起搏器（儿童加收）', price: 205 }
+    ],
+    FKA10019: [
+      { id: 'ecmo', label: '体外人工膜肺运行监测', price: 150 },
+      { id: 'vad', label: '心室辅助循环运行监测', price: 15 }
+    ],
+    FKA10019KZX01: [
+      { id: 'ecmo', label: '体外人工膜肺运行监测（扩展）', price: 150 },
+      { id: 'vad', label: '心室辅助循环运行监测（扩展）', price: 15 }
+    ],
+    HKH10001: [
+      { id: 'open', label: '开胸植入式', price: 16000 },
+      { id: 'mini', label: '微创方式', price: 11200 },
+      { id: 'interventional', label: '介入方式', price: 4800 }
+    ],
+    HKH10001JSX01: [
+      { id: 'open', label: '开胸植入式（再次手术加收）', price: 4800 },
+      { id: 'mini', label: '微创方式（再次手术加收）', price: 3360 },
+      { id: 'interventional', label: '介入方式（再次手术加收）', price: 1440 }
+    ],
+    HKH10001JSX11: [
+      { id: 'open', label: '开胸植入式（儿童加收）', price: 4800 },
+      { id: 'mini', label: '微创方式（儿童加收）', price: 3360 },
+      { id: 'interventional', label: '介入方式（儿童加收）', price: 1440 }
+    ],
+    HKH10002: [
+      { id: 'open', label: '开胸植入式', price: 8000 },
+      { id: 'mini', label: '微创方式', price: 5600 },
+      { id: 'interventional', label: '介入方式', price: 2400 }
+    ],
+    HKH10002JSX01: [
+      { id: 'open', label: '开胸植入式（儿童加收）', price: 2400 },
+      { id: 'mini', label: '微创方式（儿童加收）', price: 1680 },
+      { id: 'interventional', label: '介入方式（儿童加收）', price: 720 }
+    ],
+    HKH20001: [
+      { id: 'aneurysm', label: '室壁瘤手术', price: 4313 },
+      { id: 'septal', label: '单独行室间隔穿孔修补', price: 6901 }
+    ]
+  },
+
+  // 血管计价：第二根血管起按 50% 计收，并设封顶
+  vessel: {
+    HKU10001: { price: 4320, secondRate: 0.5, cap: 8640 },
+    HKU10001JSX01: { price: 1296, secondRate: 0.5, cap: 2592 },
+    HKU10002: { price: 3000, secondRate: 0.5, cap: 6000 },
+    HKU10002JSX01: { price: 900, secondRate: 0.5, cap: 1800 }
+  },
+
+  // 计时项目：标准规则（≤30分钟按0.5小时；>30分钟不足60分钟按1小时；
+  // 超过1小时后以1小时为周期，每周期≤30分钟不计、>30分钟按1小时累计）
+  timeMode: {
+    standard: 'standard',
+    // 体外循环转流费：第3小时起按10%计收
+    bypass: 'bypass'
+  },
+  bypassCodes: ['HM941302', 'HM941302JSX01', 'HM941302JSX11'],
+
+  // 互斥提示：说明中明确「不与……同时收取」的项目
+  conflicts: [
+    { a: 'FKA10001', b: 'FKA10007', reason: '直立倾斜检查费不与心电监测费同时收取' },
+    { a: 'FKA10001', b: 'FKA10008', reason: '6分钟步行检查费不与心电监测费同时收取' },
+    { a: 'HM941702', b: 'HM941302', reason: '备体外循环费不可与体外循环转流费在同台手术同时收取' },
+    { a: 'HKU20003', b: 'HKU20001', reason: '冠状动脉肌桥松解费不与冠状动脉旁路移植费同时收取' },
+    // 同一血管互斥：清单中同时出现时提示核对血管是否重复（不同血管可分别计费）
+    { a: 'HKU10001', b: 'HKU10002',
+      reason: '同一血管不与「冠状动脉球囊扩张费」同时收取：清单中已同时加入「冠状动脉支架置入费」和「冠状动脉球囊扩张费」，请核对是否为同一血管（不同血管可分别计费）。',
+      sameVessel: true },
+    { a: 'HKA30001', b: 'HM941302', reason: '开胸心脏挤压费不与体外循环各类手术费同时收费' },
+    { a: 'HKT30001', b: 'HKA20001', reason: '心脏直视消融费不与心耳闭合费同时收取' },
+    { a: 'HKY00001', b: 'HKK10001', reason: '法洛四联症矫治费不与右室流出道疏通费同时收取' },
+    { a: 'HKY00001', b: 'HLA80001', reason: '法洛四联症矫治费不与肺动脉成形费同时收取' },
+    { a: 'HKY00009', b: 'HLA80001', reason: '肺动脉闭锁矫治费不与肺动脉成形费同时收取' },
+    { a: 'HKP30001', b: 'HKP10001', reason: '三尖瓣下移畸形矫治费不与三尖瓣成形费同时收取' }
+  ],
+
+  // 儿童加收子项：患者≤6周岁时，加入主项目时可自动带出
+  childSurcharge: {
+    EACKU002: 'EACKU002JSX01', FKA10015: 'FKA10015JSX01', FKA10016: 'FKA10016JSX01',
+    HKL10001: 'HKL10001JSX01', HKT10001: 'HKT10001JSX01', HKT10002: 'HKT10002JSX01',
+    HKT10003: 'HKT10003JSX01', HKT10004: 'HKT10004JSX01', HKT10005: 'HKT10005JSX01',
+    FKA10017: 'FKA10017JSX01', HKT20001: 'HKT20001JSX01', HKT20002: 'HKT20002JSX01',
+    HKT20003: 'HKT20003JSX01', HKT20004: 'HKT20004JSX01', HKT20005: 'HKT20005JSX01',
+    HKT20006: 'HKT20006JSX11', HKT20007: 'HKT20007JSX01', HKT20008: 'HKT20008JSX01',
+    HKT20009: 'HKT20009JSX01', HM941702: 'HM941702JSX01', HM962902: 'HM962902JSX01',
+    HM964302: 'HM964302JSX01', HM963303: 'HM963303JSX01', HKH10001: 'HKH10001JSX11',
+    HKH10002: 'HKH10002JSX01', HKU20001: 'HKU20001JSX41', HKU20002: 'HKU20002JSX01',
+    HKU20003: 'HKU20003JSX01', HKH20001: 'HKH20001JSX21', HKB10001: 'HKB10001JSX01',
+    HKF10001: 'HKF10001JSX01', HKB10002: 'HKB10002JSX01', HKB10003: 'HKB10003JSX11',
+    HKH20002: 'HKH20002JSX11', HKA65001: 'HKA65001JSX01', HKA83001: 'HKA83001JSX01',
+    HKA30001: 'HKA30001JSX01', HKM10001: 'HKM10001JSX01', HKA20001: 'HKA20001JSX11',
+    HKT30001: 'HKT30001JSX11', HKY00001: 'HKY00001JSX01', HKL10002: 'HKL10002JSX11',
+    HKL10003: 'HKL10003JSX01', HKM10002: 'HKM10002JSX11', HKY00002: 'HKY00002JSX01',
+    HKY00003: 'HKY00003JSX01', HL950003: 'HL950003JSX01', HKY00004: 'HKY00004JSX01',
+    HKY00005: 'HKY00005JSX01', HKK10001: 'HKK10001JSX01', HKK10002: 'HKK10002JSX01',
+    HKE10001: 'HKE10001JSX01', HKE10002: 'HKE10002JSX01', HKR10002: 'HKR10002JSX01',
+    HKQ10002: 'HKQ10002JSX11', HKP10001: 'HKP10001JSX11', HKS10001: 'HKS10001JSX01',
+    HKR20002: 'HKR20002JSX21', HKJ10001: 'HKJ10001JSX01', HKQ20002: 'HKQ20002JSX21',
+    HKP20001: 'HKP20001JSX01', HKS20001: 'HKS20001JSX01', HKU20004: 'HKU20004JSX01',
+    HKU20005: 'HKU20005JSX01', HLB90001: 'HLB90001JSX11', HLD80001: 'HLD80001JSX01',
+    HLD60001: 'HLD60001JSX11', HLB90002: 'HLB90002JSX01', HLB60001: 'HLB60001JSX11',
+    HLC60001: 'HLC60001JSX01', HLB60002: 'HLB60002JSX01', HLB90003: 'HLB90003JSX01',
+    HLD90001: 'HLD90001JSX01', HKY00006: 'HKY00006JSX01', HKY00007: 'HKY00007JSX01',
+    HKY00008: 'HKY00008JSX01', HLA80001: 'HLA80001JSX01', HLA80002: 'HLA80002JSX01',
+    HL950004: 'HL950004JSX01', HKY00009: 'HKY00009JSX01', HLA80003: 'HLA80003JSX01',
+    HKY00010: 'HKY00010JSX11', HL950005: 'HL950005JSX01', HMA90001: 'HMA90001JSX11',
+    HMA90002: 'HMA90002JSX11', HMA90003: 'HMA90003JSX01', HMA90004: 'HMA90004JSX01',
+    HKP30001: 'HKP30001JSX01', HKA83002: 'HKA83002JSX01'
+  }
+};
+
+</script>
+  <script>
+(function () {
+  'use strict';
+
+  const ITEMS = window.PRICE_DATA || [];
+  const RULES = window.PRICE_RULES || {};
+  const BY_CODE = Object.fromEntries(ITEMS.map(i => [i.code, i]));
+  const STORAGE_KEY = 'cv_fee_calculator_v1';
+
+  const $ = sel => document.querySelector(sel);
+  const el = {
+    search: $('#searchInput'), clearSearch: $('#clearSearch'),
+    catFilters: $('#categoryFilters'), typeFilters: $('#typeFilters'),
+    itemList: $('#itemList'), catalogEmpty: $('#catalogEmpty'), catalogCount: $('#catalogCount'),
+    billBody: $('#billBody'), billEmpty: $('#billEmpty'), billCount: $('#billCount'),
+    alerts: $('#alerts'), summary: $('#summary'), summaryBar: $('#summaryBar'), sumCount: $('#sumCount'),
+    sumItems: $('#sumItems'), sumAdjust: $('#sumAdjust'), insBreakdown: $('#insBreakdown'),
+    grandTotal: $('#grandTotal'), childToggle: $('#childToggle'),
+    detailModal: $('#detailModal'), detailCode: $('#detailCode'), detailTitle: $('#detailTitle'),
+    detailBody: $('#detailBody'), detailAdd: $('#detailAdd'),
+    helpModal: $('#helpModal'), toast: $('#toast'),
+    exportModal: $('#exportModal'), exportImage: $('#exportImage'), exportShareBtn: $('#exportShareBtn'),
+    printBtnLabel: $('#printBtnLabel'),
+    layout: $('.layout'), viewCount: $('#viewCount')
+  };
+
+  const state = {
+    category: '全部',
+    type: 'all',
+    query: '',
+    bill: [],
+    child: false,
+    detailCode: null,
+    uid: 1
+  };
+
+  const money = n => '¥' + (Math.round(n * 100) / 100).toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  const UA = navigator.userAgent || '';
+  const isWeChat = /MicroMessenger/i.test(UA);
+  const isMobile = isWeChat || /Android|iPhone|iPad|iPod|Mobile/i.test(UA);
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      state.child = !!saved.child;
+      state.bill = (saved.bill || []).filter(l => BY_CODE[l.code]).map(l => ({ ...l, uid: state.uid++ }));
+    } catch (_) { /* ignore corrupt storage */ }
+  }
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ child: state.child, bill: state.bill.map(({ uid, ...rest }) => rest) }));
+    } catch (_) { /* storage unavailable */ }
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2200);
+  }
+
+  /* ---------- 计费规则 ---------- */
+  // 计时规则：≤30分钟→0.5小时；>30分钟不足60分钟→1小时；
+  // 超过1小时后按1小时周期，每周期≤30分钟不计、>30分钟计1小时
+  function billableHours(minutes) {
+    const m = Math.max(0, Number(minutes) || 0);
+    if (m === 0) return 0;
+    if (m <= 30) return 0.5;
+    if (m < 60) return 1;
+    let hours = 1;
+    let rest = m - 60;
+    while (rest > 0) {
+      const cycle = Math.min(60, rest);
+      if (cycle > 30) hours += 1;
+      rest -= 60;
+    }
+    return hours;
+  }
+
+  function lineMode(line) {
+    const modes = RULES.modes[line.code];
+    if (!modes || !modes.length) return null;
+    return modes.find(m => m.id === line.mode) || modes[0];
+  }
+
+  function calc(line) {
+    const item = BY_CODE[line.code];
+    if (!item) return { amount: 0, detail: '', price: 0 };
+    const mode = lineMode(line);
+    let price = mode ? mode.price : item.price;
+    let detail = '';
+
+    if (item.unit === '血管') {
+      const n = clamp(Math.round(Number(line.qty) || 1), 1, 99);
+      const rule = RULES.vessel[line.code];
+      const rate = rule ? rule.secondRate : 0.5;
+      let amount = price * (1 + (n - 1) * rate);
+      let cap = mode && mode.cap ? mode.cap : (rule ? rule.cap : null);
+      if (cap && amount > cap) {
+        detail = `第1根 ${money(price)}，第2根起按50%，共${n}根 → 封顶 ${money(cap)}`;
+        amount = cap;
+      } else {
+        detail = `第1根 ${money(price)}，第2根起按50%，共${n}根`;
+      }
+      return { amount, detail, price };
+    }
+
+    if (item.unit === '小时') {
+      const mins = Math.max(0, Number(line.minutes) || 0);
+      const hours = billableHours(mins);
+      let amount;
+      if ((RULES.bypassCodes || []).indexOf(item.code) !== -1) {
+        amount = Math.min(hours, 2) * price + Math.max(0, hours - 2) * price * 0.1;
+        detail = `时长 ${mins} 分钟 → 计费 ${hours} 小时；第3小时起按10%计收`;
+      } else {
+        amount = hours * price;
+        detail = `时长 ${mins} 分钟 → 计费 ${hours} 小时；单价 ${money(price)}/小时`;
+      }
+      return { amount, detail, price };
+    }
+
+    const qty = clamp(Math.round(Number(line.qty) || 0), 0, 999);
+    let amount = price * qty;
+    if (/减收/.test(item.name)) {
+      amount = -amount;
+      detail = `减收项：从主项目价格中扣减 ${money(price)} × ${qty}`;
+    } else if (mode) {
+      detail = `计价方式：${mode.label}；${money(price)} × ${qty}`;
+    }
+    return { amount, detail, price };
+  }
+
+  function insuranceKey(text) {
+    if (!text) return '未标注';
+    if (text.indexOf('甲类') === 0) return '甲类';
+    if (text.indexOf('乙类') === 0) return '乙类';
+    if (text.indexOf('丙类') === 0) return '丙类';
+    return '未标注';
+  }
+
+  /* ---------- 目录 ---------- */
+  function initFilters() {
+    const cats = ['全部'].concat(Array.from(new Set(ITEMS.map(i => i.category))));
+    el.catFilters.innerHTML = cats.map(c => `<button class="chip ${c === '全部' ? 'active' : ''}" data-cat="${esc(c)}" type="button">${esc(c)}</button>`).join('');
+    const types = [
+      { k: 'all', label: '全部' }, { k: 'main', label: '主项目' },
+      { k: 'surcharge', label: '加收项' }, { k: 'extension', label: '扩展项' }
+    ];
+    el.typeFilters.innerHTML = types.map(t => `<button class="chip secondary ${t.k === 'all' ? 'active' : ''}" data-type="${t.k}" type="button">${t.label}</button>`).join('');
+  }
+
+  function filteredItems() {
+    const q = state.query.trim().toLowerCase();
+    return ITEMS.filter(i => {
+      if (state.category !== '全部' && i.category !== state.category) return false;
+      if (state.type !== 'all' && i.type !== state.type) return false;
+      if (q && i.name.toLowerCase().indexOf(q) === -1 && i.code.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+  }
+
+  function renderCatalog() {
+    const list = filteredItems();
+    el.catalogCount.textContent = `共 ${list.length} 项`;
+    el.catalogEmpty.hidden = list.length > 0;
+    el.itemList.innerHTML = list.map(i => {
+      const typeTag = i.type === 'surcharge' ? '<span class="tag tag-surcharge">加收</span>'
+        : i.type === 'extension' ? '<span class="tag tag-extension">扩展</span>' : '';
+      const ins = insuranceKey(i.insurance);
+      const insTag = ins === '甲类' ? '<span class="tag tag-ins-a">甲</span>'
+        : ins === '乙类' ? '<span class="tag tag-ins-b">乙</span>'
+        : ins === '丙类' ? '<span class="tag tag-ins-c">丙</span>' : '';
+      return `<div class="item-row" tabindex="0" role="button" data-code="${esc(i.code)}" title="${esc(i.name)}">
+        <div class="item-main">
+          <div class="item-name">${esc(i.name)}${typeTag}${insTag}</div>
+          <div class="item-code">${esc(i.code)}${i.category ? `<span>${esc(i.category)}</span>` : ''}</div>
+        </div>
+        <div class="item-meta"><div class="item-price">${money(i.price)}</div><div class="item-unit">/${esc(i.unit)}</div></div>
+        <button class="add-btn" data-add="${esc(i.code)}" type="button" aria-label="添加 ${esc(i.name)}">＋</button>
+      </div>`;
+    }).join('');
+  }
+
+  /* ---------- 清单 ---------- */
+  function childSurchargeFor(code) {
+    const item = BY_CODE[code];
+    if (!item || item.type !== 'main') return null;
+    const children = ITEMS.filter(i => i.parent === code && /儿童/.test(i.name) && /加收/.test(i.name));
+    if (children.length) return children[0].code;
+    return (RULES.childSurcharge || {})[code] || null;
+  }
+
+  function addItem(code, opts) {
+    const item = BY_CODE[code];
+    if (!item) return;
+    const modes = RULES.modes[code];
+    state.bill.push({
+      uid: state.uid++, code, qty: 1, minutes: item.unit === '小时' ? 60 : 0,
+      mode: modes ? modes[0].id : null, autoChild: !!(opts && opts.autoChild)
+    });
+
+    if (state.child && item.type === 'main') {
+      const childCode = childSurchargeFor(code);
+      if (childCode && BY_CODE[childCode] && !state.bill.some(l => l.code === childCode)) {
+        const childModes = RULES.modes[childCode];
+        state.bill.push({
+          uid: state.uid++, code: childCode, qty: 1,
+          minutes: BY_CODE[childCode].unit === '小时' ? 60 : 0,
+          mode: childModes ? childModes[0].id : null, autoChild: true
+        });
+        toast(`已添加「${item.name}」及儿童加收项`);
+        save(); renderBill();
+        return;
+      }
+    }
+    toast(`已添加「${item.name}」`);
+    save(); renderBill();
+  }
+
+  const EMPTY_BILL_HTML = `<div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" stroke-linejoin="round"/><path d="M9 8h6M9 12h6M9 16h4" stroke-linecap="round"/></svg>
+    <p>清单为空</p><span>从左侧目录选择医疗项目开始计费</span>
+  </div>`;
+
+  function activeConflicts(bill) {
+    const codes = new Set(bill.map(l => l.code));
+    return (RULES.conflicts || []).filter(c => codes.has(c.a) && codes.has(c.b));
+  }
+
+  function renderBill() {
+    const bill = state.bill;
+    const conflicts = activeConflicts(bill);
+    const conflictCodes = new Set(conflicts.flatMap(c => [c.a, c.b]));
+    const vesselConflictCodes = new Set(conflicts.filter(c => c.sameVessel).flatMap(c => [c.a, c.b]));
+    el.billCount.textContent = `${bill.length} 项`;
+    el.viewCount.textContent = bill.length;
+    el.summary.hidden = bill.length === 0;
+    el.summaryBar.hidden = bill.length === 0;
+    el.alerts.hidden = true;
+
+    if (!bill.length) {
+      el.billBody.innerHTML = EMPTY_BILL_HTML;
+      renderSummary(bill);
+      return;
+    }
+
+    el.billBody.innerHTML = bill.map((line, idx) => {
+      const i = BY_CODE[line.code];
+      const c = calc(line);
+      const modes = RULES.modes[line.code];
+      const isTime = i.unit === '小时';
+      const isVessel = i.unit === '血管';
+      const typeTag = i.type === 'surcharge' ? '<span class="tag tag-surcharge">加收</span>'
+        : i.type === 'extension' ? '<span class="tag tag-extension">扩展</span>' : '';
+      const childTag = line.autoChild ? '<span class="tag tag-surcharge">儿童加收</span>' : '';
+      const conflicted = conflictCodes.has(line.code);
+      const conflictTag = vesselConflictCodes.has(line.code)
+        ? '<span class="tag tag-conflict">同一血管互斥</span>'
+        : conflicted ? '<span class="tag tag-conflict">互斥提示</span>' : '';
+      let control;
+      if (isTime) {
+        control = `<div class="field"><label>监测时长（分钟）</label><input type="number" min="0" step="1" value="${esc(line.minutes)}" data-field="minutes" data-uid="${line.uid}"></div>`;
+      } else {
+        control = `<div class="field"><label>${isVessel ? '血管数' : '数量'}</label><div class="stepper">
+          <button type="button" data-step="-1" data-uid="${line.uid}" aria-label="减少">−</button>
+          <input type="number" min="0" max="99" step="1" value="${esc(line.qty)}" data-field="qty" data-uid="${line.uid}">
+          <button type="button" data-step="1" data-uid="${line.uid}" aria-label="增加">＋</button>
+        </div></div>`;
+      }
+      const modeSelect = modes ? `<div class="field"><label>计价方式</label><select data-field="mode" data-uid="${line.uid}">${modes.map(m => `<option value="${esc(m.id)}" ${line.mode === m.id ? 'selected' : ''}>${esc(m.label)} · ${money(m.price)}</option>`).join('')}</select></div>` : '';
+      return `<div class="line${conflicted ? ' conflict' : ''}">
+        <div class="line-head">
+          <span class="line-index">${String(idx + 1).padStart(2, '0')}</span>
+          <div class="line-title"><div class="line-name">${esc(i.name)} ${typeTag}${childTag}${conflictTag}</div><div class="line-code">${esc(i.code)} · ${esc(i.unit)} ${money(c.price)}</div></div>
+          <button class="line-remove" data-remove="${line.uid}" type="button" aria-label="移除">×</button>
+        </div>
+        <div class="line-controls">${control}${modeSelect}</div>
+        ${c.detail ? `<div class="line-note">${esc(c.detail)}</div>` : ''}
+        <div class="line-foot"><span>${insuranceKey(i.insurance)} · 医保</span><span class="line-amount ${c.amount < 0 ? 'adjust' : ''}">${money(c.amount)}</span></div>
+      </div>`;
+    }).join('');
+
+    renderSummary(bill);
+    renderAlerts(bill);
+  }
+
+  function renderSummary(bill) {
+    const results = bill.map(l => ({ line: l, item: BY_CODE[l.code], calc: calc(l) }));
+    const total = results.reduce((s, r) => s + r.calc.amount, 0);
+    const adjust = results.filter(r => r.item.type === 'surcharge').reduce((s, r) => s + r.calc.amount, 0);
+    const itemsTotal = results.filter(r => r.item.type !== 'surcharge').reduce((s, r) => s + r.calc.amount, 0);
+    el.sumCount.textContent = bill.length;
+    el.sumItems.textContent = money(itemsTotal);
+    el.sumAdjust.textContent = (adjust >= 0 ? '+' : '') + money(adjust);
+    el.grandTotal.textContent = money(total);
+
+    const groups = {};
+    results.forEach(r => {
+      const k = insuranceKey(r.item.insurance);
+      groups[k] = (groups[k] || 0) + r.calc.amount;
+    });
+    const cls = { 甲类: 'tag-ins-a', 乙类: 'tag-ins-b', 丙类: 'tag-ins-c', 未标注: 'tag-ins-c' };
+    el.insBreakdown.innerHTML = Object.keys(groups).sort().map(k =>
+      `<span class="tag ${cls[k] || 'tag-ins-c'}" style="font-size:11px;padding:4px 8px">${esc(k)} ${money(groups[k])}</span>`
+    ).join('');
+  }
+
+  function renderAlerts(bill) {
+    const alerts = activeConflicts(bill).map(c => c.reason);
+    if (!alerts.length) return;
+    el.alerts.hidden = false;
+    el.alerts.innerHTML = alerts.map(a => `<div class="alert">⚠ ${esc(a)}</div>`).join('');
+  }
+
+  /* ---------- 详情弹窗 ---------- */
+  function openDetail(code) {
+    const i = BY_CODE[code];
+    if (!i) return;
+    state.detailCode = code;
+    el.detailCode.textContent = i.code;
+    el.detailTitle.textContent = i.name;
+    const typeLabel = i.type === 'surcharge' ? '加收项' : i.type === 'extension' ? '扩展项' : '主项目';
+    const related = ITEMS.filter(x => x.parent === i.code);
+    el.detailBody.innerHTML = `
+      <div class="detail-facts">
+        <div class="fact"><span>项目价格</span><strong>${money(i.price)} / ${esc(i.unit)}</strong></div>
+        <div class="fact"><span>项目类型</span><strong style="font-size:14px">${typeLabel}</strong></div>
+        <div class="fact"><span>医保类别</span><strong style="font-size:14px">${esc(i.insurance || '—')}</strong></div>
+        <div class="fact"><span>工伤保险类别</span><strong style="font-size:14px">${esc(i.workInsurance || '—')}</strong></div>
+      </div>
+      ${i.service ? `<div class="detail-section"><h4>服务产出</h4><p>${esc(i.service)}</p></div>` : ''}
+      ${i.composition ? `<div class="detail-section"><h4>价格构成</h4><p>${esc(i.composition)}</p></div>` : ''}
+      ${i.note ? `<div class="detail-section"><h4>计价说明</h4><p>${esc(i.note)}</p></div>` : ''}
+      ${related.length ? `<div class="detail-section"><h4>相关子项（点击加入）</h4><div class="related">${related.map(r => `<button type="button" data-related="${esc(r.code)}">${esc(r.name)} · ${money(r.price)}</button>`).join('')}</div></div>` : ''}`;
+    el.detailModal.hidden = false;
+  }
+  function closeDetail() { el.detailModal.hidden = true; state.detailCode = null; }
+
+  /* ---------- 导出 ---------- */
+  function buildBillText() {
+    const results = state.bill.map(l => ({ item: BY_CODE[l.code], calc: calc(l), line: l }));
+    const lines = results.map((r, idx) => {
+      const qty = r.item.unit === '小时' ? `${r.line.minutes}分钟` : `${r.line.qty}${r.item.unit}`;
+      return `${idx + 1}. ${r.item.name}（${r.item.code}） ${qty}  ${money(r.calc.amount)}`;
+    });
+    const total = results.reduce((s, r) => s + r.calc.amount, 0);
+    const alerts = activeConflicts(state.bill).map(c => c.reason);
+    return `心血管系统医疗费用清单\n${state.child ? '患者类型：儿童（≤6周岁）\n' : ''}`
+      + lines.join('\n')
+      + (alerts.length ? '\n\n提示：' + alerts.join('；') : '')
+      + `\n\n费用总计：${money(total)}\n\n（辅助计算，实际收费以医院收费系统为准）`;
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const out = [];
+    String(text == null ? '' : text).split('\n').forEach(paragraph => {
+      let line = '';
+      for (const ch of paragraph) {
+        const test = line + ch;
+        if (line && ctx.measureText(test).width > maxWidth) { out.push(line); line = ch; }
+        else line = test;
+      }
+      if (line) out.push(line);
+    });
+    return out.length ? out : [''];
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function renderBillImage() {
+    const results = state.bill.map(l => ({ item: BY_CODE[l.code], calc: calc(l), line: l }));
+    const total = results.reduce((s, r) => s + r.calc.amount, 0);
+    const W = 750, PAD = 44, INNER = W - PAD * 2;
+    const FONT = '-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+    const canvas = document.createElement('canvas');
+    const measure = canvas.getContext('2d');
+
+    const blocks = [{ type: 'header', h: 178 }];
+    results.forEach((r, idx) => {
+      const qty = r.item.unit === '小时' ? `${r.line.minutes}分钟` : `${r.line.qty}${r.item.unit}`;
+      measure.font = `bold 30px ${FONT}`;
+      const nameLines = wrapCanvasText(measure, r.item.name, INNER - 150);
+      measure.font = `24px ${FONT}`;
+      const detailLines = r.calc.detail ? wrapCanvasText(measure, r.calc.detail, INNER - 40) : [];
+      const h = 162 + nameLines.length * 38 + (detailLines.length ? 34 + detailLines.length * 30 : 0);
+      blocks.push({ type: 'item', r, idx, qty, nameLines, detailLines, h });
+    });
+
+    const alerts = activeConflicts(state.bill).map(c => c.reason);
+    if (alerts.length) {
+      measure.font = `24px ${FONT}`;
+      const lines = alerts.flatMap(a => wrapCanvasText(measure, '⚠ ' + a, INNER - 44));
+      blocks.push({ type: 'alert', lines, h: 18 + lines.length * 34 + 18 });
+    }
+    blocks.push({ type: 'total', h: 140 });
+    measure.font = `22px ${FONT}`;
+    const footerLines = wrapCanvasText(measure, '本工具按所列价格说明辅助计算，实际收费以医院收费系统及当地政策为准。', INNER);
+    blocks.push({ type: 'footer', lines: footerLines, h: 40 + footerLines.length * 30 });
+
+    let H = 40;
+    blocks.forEach(b => { b.y = H; H += b.h + 14; });
+    canvas.width = W;
+    canvas.height = Math.ceil(H + 20);
+
+    const d = canvas.getContext('2d');
+    d.fillStyle = '#f3f6fb';
+    d.fillRect(0, 0, W, canvas.height);
+
+    blocks.forEach(b => {
+      const y = b.y;
+      if (b.type === 'header') {
+        const g = d.createLinearGradient(PAD, y, PAD + INNER, y + b.h - 14);
+        g.addColorStop(0, '#2563eb'); g.addColorStop(.68, '#3b82f6'); g.addColorStop(1, '#0ea5e9');
+        d.fillStyle = g; roundRect(d, PAD, y, INNER, b.h - 14, 20); d.fill();
+        d.textAlign = 'left';
+        d.fillStyle = '#fff'; d.font = `bold 38px ${FONT}`;
+        d.fillText('心血管系统医疗费用清单', PAD + 32, y + 64);
+        d.fillStyle = 'rgba(255,255,255,.88)'; d.font = `24px ${FONT}`;
+        const date = new Date().toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+        d.fillText(`${state.child ? '儿童患者（≤6周岁）' : '成人患者'} · ${date}`, PAD + 32, y + 108);
+        d.fillText(`共 ${state.bill.length} 项`, PAD + 32, y + 146);
+      } else if (b.type === 'item') {
+        d.fillStyle = '#fff'; roundRect(d, PAD, y, INNER, b.h - 14, 16); d.fill();
+        d.strokeStyle = '#e4eaf2'; d.lineWidth = 2; d.stroke();
+        d.fillStyle = '#eaf1ff'; roundRect(d, PAD + 20, y + 20, 48, 40, 10); d.fill();
+        d.fillStyle = '#1d4ed8'; d.font = 'bold 20px ui-monospace, Consolas, monospace';
+        d.textAlign = 'center'; d.fillText(String(b.idx + 1).padStart(2, '0'), PAD + 44, y + 47);
+        d.textAlign = 'left';
+        d.fillStyle = '#10243e'; d.font = `bold 30px ${FONT}`;
+        const nameBaseY = y + 48;
+        b.nameLines.forEach((ln, i) => d.fillText(ln, PAD + 84, nameBaseY + i * 38));
+        const codeBaseY = nameBaseY + b.nameLines.length * 38;
+        d.fillStyle = '#7b899d'; d.font = `24px ${FONT}`;
+        d.fillText(`${b.r.item.code} · ${b.qty} · ${insuranceKey(b.r.item.insurance)}`, PAD + 84, codeBaseY);
+        let lastBaseY = codeBaseY;
+        if (b.detailLines.length) {
+          const detailBaseY = codeBaseY + 34;
+          d.fillStyle = '#0d9488'; d.font = `22px ${FONT}`;
+          b.detailLines.forEach((ln, i) => d.fillText(ln, PAD + 84, detailBaseY + i * 30));
+          lastBaseY = detailBaseY + (b.detailLines.length - 1) * 30;
+        }
+        const dividerY = lastBaseY + 18;
+        d.strokeStyle = '#eef2f7'; d.lineWidth = 1;
+        d.beginPath(); d.moveTo(PAD + 20, dividerY); d.lineTo(PAD + INNER - 20, dividerY); d.stroke();
+        d.fillStyle = '#10243e'; d.font = `bold 36px ${FONT}`; d.textAlign = 'right';
+        d.fillText(money(b.r.calc.amount), PAD + INNER - 24, dividerY + 36);
+        d.textAlign = 'left';
+      } else if (b.type === 'alert') {
+        d.fillStyle = '#fff7ed'; roundRect(d, PAD, y, INNER, b.h - 14, 14); d.fill();
+        d.strokeStyle = '#fed7aa'; d.lineWidth = 2; d.stroke();
+        d.fillStyle = '#9a3412'; d.font = `24px ${FONT}`; d.textAlign = 'left';
+        b.lines.forEach((ln, i) => d.fillText(ln, PAD + 22, y + 46 + i * 34));
+      } else if (b.type === 'total') {
+        const g = d.createLinearGradient(PAD, y, PAD + INNER, y + b.h - 14);
+        g.addColorStop(0, '#2563eb'); g.addColorStop(.68, '#3b82f6'); g.addColorStop(1, '#0ea5e9');
+        d.fillStyle = g; roundRect(d, PAD, y, INNER, b.h - 14, 18); d.fill();
+        d.textAlign = 'left';
+        d.fillStyle = '#fff'; d.font = `bold 28px ${FONT}`;
+        d.fillText('费用总计', PAD + 28, y + 56);
+        d.fillStyle = 'rgba(255,255,255,.82)'; d.font = `22px ${FONT}`;
+        d.fillText('辅助计算 · 实际收费以医院系统为准', PAD + 28, y + 92);
+        d.textAlign = 'right'; d.fillStyle = '#fff'; d.font = `bold 52px ${FONT}`;
+        d.fillText(money(total), PAD + INNER - 28, y + 84);
+        d.textAlign = 'left';
+      } else if (b.type === 'footer') {
+        d.fillStyle = '#7b899d'; d.font = `22px ${FONT}`; d.textAlign = 'left';
+        b.lines.forEach((ln, i) => d.fillText(ln, PAD, y + 34 + i * 30));
+      }
+    });
+    return canvas.toDataURL('image/png');
+  }
+
+  function openExport() {
+    if (!state.bill.length) { toast('清单为空，暂无可导出的内容'); return; }
+    try {
+      el.exportImage.src = renderBillImage();
+      el.exportModal.hidden = false;
+    } catch (_) {
+      toast('图片生成失败，请使用复制清单文本');
+    }
+  }
+  function closeExport() { el.exportModal.hidden = true; }
+
+  /* ---------- 事件 ---------- */
+  el.itemList.addEventListener('click', e => {
+    const add = e.target.closest('[data-add]');
+    if (add) { e.stopPropagation(); addItem(add.dataset.add); return; }
+    const row = e.target.closest('.item-row');
+    if (row) openDetail(row.dataset.code);
+  });
+  el.itemList.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const row = e.target.closest('.item-row');
+      if (row) { e.preventDefault(); openDetail(row.dataset.code); }
+    }
+  });
+
+  el.catFilters.addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    state.category = b.dataset.cat;
+    el.catFilters.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === b));
+    renderCatalog();
+  });
+  el.typeFilters.addEventListener('click', e => {
+    const b = e.target.closest('[data-type]'); if (!b) return;
+    state.type = b.dataset.type;
+    el.typeFilters.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === b));
+    renderCatalog();
+  });
+
+  el.search.addEventListener('input', () => {
+    state.query = el.search.value;
+    el.clearSearch.hidden = !state.query;
+    renderCatalog();
+  });
+  el.clearSearch.addEventListener('click', () => {
+    el.search.value = ''; state.query = ''; el.clearSearch.hidden = true; renderCatalog(); el.search.focus();
+  });
+
+  el.billBody.addEventListener('click', e => {
+    const rm = e.target.closest('[data-remove]');
+    if (rm) {
+      state.bill = state.bill.filter(l => l.uid !== Number(rm.dataset.remove));
+      save(); renderBill(); return;
+    }
+    const step = e.target.closest('[data-step]');
+    if (step) {
+      const line = state.bill.find(l => l.uid === Number(step.dataset.uid));
+      if (line) { line.qty = clamp((Number(line.qty) || 0) + Number(step.dataset.step), 0, 999); save(); renderBill(); }
+    }
+  });
+  el.billBody.addEventListener('change', e => {
+    const f = e.target.closest('[data-field]'); if (!f) return;
+    const line = state.bill.find(l => l.uid === Number(f.dataset.uid)); if (!line) return;
+    if (f.dataset.field === 'qty') line.qty = clamp(Math.round(Number(f.value) || 0), 0, 999);
+    if (f.dataset.field === 'minutes') line.minutes = Math.max(0, Number(f.value) || 0);
+    if (f.dataset.field === 'mode') line.mode = f.value;
+    save(); renderBill();
+  });
+
+  el.childToggle.addEventListener('change', () => { state.child = el.childToggle.checked; save(); toast(state.child ? '已开启儿童患者模式（≤6周岁）' : '已关闭儿童患者模式'); });
+
+  $('#resetBtn').addEventListener('click', () => {
+    if (!state.bill.length) { toast('清单已是空的'); return; }
+    if (!confirm('确定清空当前计费清单吗？')) return;
+    state.bill = []; save(); renderBill(); toast('清单已清空');
+  });
+  // 移动端：目录 / 清单 视图切换
+  document.querySelectorAll('.view-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const view = tab.dataset.view;
+      el.layout.dataset.mobileView = view;
+      document.querySelectorAll('.view-tab').forEach(t => t.classList.toggle('active', t === tab));
+      window.scrollTo(0, 0);
+    });
+  });
+
+  $('#helpBtn').addEventListener('click', () => { el.helpModal.hidden = false; });
+  ['#helpClose', '#helpClose2'].forEach(s => $(s).addEventListener('click', () => { el.helpModal.hidden = true; }));
+  ['#detailClose', '#detailClose2'].forEach(s => $(s).addEventListener('click', closeDetail));
+  el.detailAdd.addEventListener('click', () => { if (state.detailCode) { addItem(state.detailCode); closeDetail(); } });
+  el.detailBody.addEventListener('click', e => {
+    const b = e.target.closest('[data-related]'); if (b) addItem(b.dataset.related);
+  });
+  [el.detailModal, el.helpModal, el.exportModal].forEach(m => m.addEventListener('click', e => { if (e.target === m) m.hidden = true; }));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeDetail(); el.helpModal.hidden = true; closeExport(); }
+  });
+
+  async function copyBillText() {
+    const text = buildBillText();
+    try {
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+      else {
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      toast('清单已复制到剪贴板');
+    } catch (_) { toast('复制失败，请尝试导出图片'); }
+  }
+  $('#copyBtn').addEventListener('click', copyBillText);
+  $('#exportCopyBtn').addEventListener('click', copyBillText);
+  ['#exportClose', '#exportClose2'].forEach(s => $(s).addEventListener('click', closeExport));
+
+  if (navigator.share) {
+    el.exportShareBtn.hidden = false;
+    el.exportShareBtn.addEventListener('click', async () => {
+      try {
+        await navigator.share({ title: '心血管系统医疗费用清单', text: buildBillText() });
+      } catch (_) { /* 用户取消分享 */ }
+    });
+  }
+
+  $('#printBtn').addEventListener('click', () => {
+    if (isMobile) openExport();
+    else window.print();
+  });
+
+  /* ---------- 启动 ---------- */
+  initFilters();
+  load();
+  if (isMobile) {
+    el.printBtnLabel.textContent = '导出清单';
+    $('#printBtn').setAttribute('title', '生成清单图片，可长按保存');
+  }
+  el.childToggle.checked = state.child;
+  el.layout.dataset.mobileView = 'catalog';
+  renderCatalog();
+  renderBill();
+})();
+
+</script>
+</body>
+</html>
