@@ -124,12 +124,6 @@ MediFee/
 └── README.md
 ```
 
-## 在线版本
-
-已发布的 Web 版本：<https://medical-fee-calculator-66460.app.workbuddy.host/?sharecode=KEJVUHIXV2>
-
-> 该链接托管在云端，关闭本地 WorkBuddy 客户端后仍可访问。分享时需要带 `sharecode` 的完整链接。
-
 ## 免责声明
 
 本工具根据用户录入的项目与数量进行辅助计算，所有价格与规则均来源于上述价格文件。医疗服务价格可能因地区、政策调整或医院实际情况而变化，**最终收费以医院收费系统与当地医保政策为准**。
