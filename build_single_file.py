@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """把 app/ 目录的多文件应用打包成一个自包含 HTML，便于上传到云电脑直接打开。"""
+import base64
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -10,6 +11,13 @@ css = (APP / "styles.css").read_text(encoding="utf-8")
 data_js = (APP / "data.js").read_text(encoding="utf-8")
 rules_js = (APP / "rules.js").read_text(encoding="utf-8")
 app_js = (APP / "app.js").read_text(encoding="utf-8")
+
+# 内联图标（favicon 与品牌区 logo），保持单文件自包含
+icon_uri = "data:image/png;base64," + base64.b64encode(
+    (APP / "icon.png").read_bytes()
+).decode("ascii")
+html = html.replace('href="icon.png"', f'href="{icon_uri}"')
+html = html.replace('src="icon.png"', f'src="{icon_uri}"')
 
 # 内联样式
 html = html.replace(
@@ -27,7 +35,8 @@ for src, code in (
     safe = code.replace("</script>", "<\\/script>")
     html = html.replace(src, "<script>\n" + safe + "\n</script>")
 
-assert "src=\"" not in html and "href=\"styles.css\"" not in html, "仍有外部资源引用"
+assert 'href="icon.png"' not in html and 'src="icon.png"' not in html \
+    and 'href="styles.css"' not in html and "<script src=" not in html, "仍有外部资源引用"
 
 out = ROOT / "医保费用计算器-单文件版.html"
 out.write_text(html, encoding="utf-8")

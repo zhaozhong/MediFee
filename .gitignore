@@ -13,5 +13,7 @@ __pycache__/
 
 # 本地预览与临时截图
 *.png
+!app/icon.png
+!MediFee-应用图标.png
 _tmp*
 _test*
